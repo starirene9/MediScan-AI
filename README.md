@@ -1,16 +1,26 @@
-# MediScan AI
+![MediScan AI — Chest X-ray review](assets/cover.svg)
 
-AI-assisted chest X-ray screening worklist for radiology workflows. Upload an X-ray, get NIH-14 multi-label findings with a Grad-CAM overlay, and let a radiologist accept or override the AI result before it counts.
+<p align="center"><a href="https://mediscan-ai-production-d681.up.railway.app"><strong>Open demo</strong></a> &nbsp; · &nbsp; <a href="#evaluation">Model evaluation</a> &nbsp; · &nbsp; <a href="#local-development">Run locally</a></p>
 
-**Live demo:** https://mediscan-ai-production-d681.up.railway.app (login `admin` / `admin123`)
+**React · TypeScript · FastAPI · PyTorch · Docker**
+
+MediScan AI puts a model’s findings and a reviewer’s decision side by side. Open a study, inspect the Grad-CAM overlay and accept or change the primary finding. The original prediction stays available for comparison.
+
+**Try the demo** with `admin` / `admin123`. Use the sample worklist or a public, de-identified image. Never upload personal medical records. This prototype is for demonstration only.
 
 ![Study detail with Grad-CAM overlay and NIH-14 findings](docs/screenshots/study-detail.png)
 
-## What I built
+| NIH test images | Finding labels | Mean AUROC |
+| :---: | :---: | :---: |
+| **25,596** | **14** | **0.717** |
 
-- **End-to-end AI product:** React worklist and dashboard, FastAPI backend, PyTorch inference with Grad-CAM, Docker deploy to Railway, CI with API and unit tests.
-- **Human-in-the-loop review:** radiologists accept or override every AI result; AI output and the final clinical label are stored separately so the override rate is measurable.
-- **Model evaluation and operating point:** measured per-pathology AUROC on the full NIH test split (25,596 images) and chose screening thresholds based on how they behave in the worklist, not only on aggregate metrics.
+## Inside the review workflow
+
+1. [Image inference](backend/app/services/inference_service.py) prepares the image and computes per-label scores with a pretrained DenseNet-121.
+2. [The review panel](src/components/shared/ClinicalReviewPanel.tsx) captures the reviewer’s decision and optional note.
+3. [The study service](backend/app/services/study_service.py) stores the decision separately from the original prediction.
+
+[See the threshold decision](#threshold-decision) · [Inspect the evaluation data](docs/eval/nih_test_auroc.json) · [Explore API tests](backend/tests)
 
 ## Screenshots
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="308" viewBox="0 0 1200 308" role="img">
+<title>MediScan AI — Chest X-ray review</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".3"><stop stop-color="#0b172e"/><stop offset="1" stop-color="#182950"/></linearGradient>
+<linearGradient id="wave"><stop stop-color="#70e8f2" stop-opacity="0"/><stop offset=".42" stop-color="#63f6d5"/><stop offset="1" stop-color="#ba9bff"/></linearGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.35" fill="#b2d4ff" opacity=".19"/></pattern>
+<clipPath id="clip"><rect width="1200" height="308" rx="24"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="1200" height="308" fill="url(#bg)"/><rect x="600" width="600" height="308" fill="url(#dots)"/>
+<path d="M650 162H765L790 119L825 216L862 46L896 249L925 161H997L1020 122L1045 162H1200" stroke="#78f3db" fill="none" stroke-linejoin="round" stroke-width="5"/><circle cx="925" cy="161" r="9" fill="#c9bdff"/><g font-family="Arial, Helvetica, sans-serif"><circle cx="68" cy="67" r="6" fill="#7bf4da"/><text x="88" y="74" font-size="19" letter-spacing="3" font-weight="bold" fill="#7bf4da">HEALTHCARE AI</text>
+<text x="58" y="177" font-size="88" font-weight="bold" letter-spacing="-3" fill="#fff">MediScan AI</text>
+<text x="62" y="238" font-size="29" fill="#dce7fa">Chest X-ray review</text></g></g></svg>
