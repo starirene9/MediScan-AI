@@ -5,21 +5,7 @@ from fastapi import HTTPException, UploadFile, status
 from PIL import Image
 
 from app.config import settings
-
-ALLOWED_CONTENT_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-}
-
-EXTENSIONS = {
-    "image/jpeg": ".jpg",
-    "image/png": ".png",
-    "image/webp": ".webp",
-    "image/gif": ".gif",
-}
-
+from app.services import dicom_service, raster_service
 
 def ensure_upload_dir() -> Path:
     path = Path(settings.upload_dir)
@@ -33,18 +19,26 @@ def ensure_gradcam_dir() -> Path:
     return path
 
 
-def save_upload(file: UploadFile) -> str:
-    content_type = file.content_type or ""
-    if content_type not in ALLOWED_CONTENT_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Please upload a JPEG, PNG, WebP, or GIF image.",
-        )
+def remove_upload(path: Path) -> None:
+    """Only called with server-generated paths owned by the current request."""
+    path.unlink(missing_ok=True)
+    if path.name.endswith(".dcm.png"):
+        for suffix in (".bin", ".json"):
+            path.with_suffix(suffix).unlink(missing_ok=True)
 
-    upload_dir = ensure_upload_dir()
-    filename = f"{uuid.uuid4().hex}{EXTENSIONS[content_type]}"
-    dest = upload_dir / filename
-    dest.write_bytes(file.file.read())
+
+def save_upload(file: UploadFile) -> str:
+    dicom = dicom_service.is_dicom(file)
+    filename = uuid.uuid4().hex + (".dcm.png" if dicom else ".png")
+    path = ensure_upload_dir() / filename
+    try:
+        if dicom:
+            dicom_service.save(file, path)
+        else:
+            raster_service.decode(file).save(path, format="PNG")
+    except Exception:
+        remove_upload(path)
+        raise
     return f"/uploads/{filename}"
 
 
@@ -53,7 +47,11 @@ def save_gradcam_image(image: Image.Image, *, suffix: str = ".png") -> str:
     dest_dir = ensure_gradcam_dir()
     filename = f"{uuid.uuid4().hex}{suffix}"
     dest = dest_dir / filename
-    image.save(dest, format="PNG")
+    try:
+        image.save(dest, format="PNG")
+    except Exception:
+        dest.unlink(missing_ok=True)
+        raise
     return f"/uploads/gradcam/{filename}"
 
 

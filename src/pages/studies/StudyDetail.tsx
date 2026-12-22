@@ -134,6 +134,7 @@ const StudyDetail = () => {
             {intl.formatMessage({ id: "xray_image" })}
           </Typography>
           <ImageViewer
+            studyId={study?.id}
             imageUrl={study?.imageUrl ?? null}
             gradCamUrl={study?.gradCamUrl}
             gradCamMeta={

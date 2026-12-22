@@ -202,4 +202,11 @@ def generate_gradcam_image(
     cam = compute_cam(model, tensor, target_class)
     with Image.open(image_path) as original:
         width, height = original.size
-    return cam_to_heatmap_rgba(cam, (width, height))
+    # Match XRayCenterCrop before projecting the activation back to the source.
+    side = min(width, height)
+    patch = cam_to_heatmap_rgba(cam, (side, side))
+    left, top = width//2 - side//2, height//2 - side//2
+    overlay = Image.new("RGBA", (width, height))
+    overlay.paste(patch.image, (left, top))
+    return GradCamResult(image=overlay, centroid_x=(left + patch.centroid_x*side)/width,
+                         centroid_y=(top + patch.centroid_y*side)/height)

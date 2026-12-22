@@ -1,3 +1,4 @@
+import { uploadName } from "../utils/uploadPolicy";
 import { Study } from "../types/study";
 import type { GradCamMeta } from "../types/study";
 
@@ -185,7 +186,7 @@ export async function analyzeXray(params: {
   saveToWorklist?: boolean;
 }): Promise<AnalyzeApiResponse> {
   const form = new FormData();
-  form.append("file", params.file);
+  form.append("file", params.file, uploadName(params.file));
   form.append("patientName", params.patientName || "Unknown Patient");
   form.append("notes", params.notes || "");
   form.append("saveToWorklist", params.saveToWorklist ? "true" : "false");

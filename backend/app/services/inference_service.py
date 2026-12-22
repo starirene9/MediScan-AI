@@ -11,6 +11,8 @@ import torch
 import torchxrayvision as xrv
 import torchvision.transforms as T
 from PIL import Image
+from fastapi import HTTPException
+from app.services.raster_service import FLAT
 
 from app.config import settings
 from app.ml.gradcam import generate_gradcam_image, resolve_target_index
@@ -57,7 +59,8 @@ def preprocess(image_path: str | Path) -> torch.Tensor:
     if not path.is_file():
         raise FileNotFoundError(f"X-ray not found: {path}")
 
-    img = np.array(Image.open(path).convert("L"), dtype=np.float32)
+    with Image.open(path) as source:
+        img = np.array(source.convert("L"), dtype=np.float32)
     img = xrv.datasets.normalize(img, maxval=255)
     img = img[None, :, :]
 
@@ -66,12 +69,16 @@ def preprocess(image_path: str | Path) -> torch.Tensor:
         xrv.datasets.XRayResizer(224),
     ])
     img = transform(img)
+    if not np.isfinite(img).all() or np.ptp(img) == 0:
+        raise HTTPException(422, FLAT)
     return torch.from_numpy(img).unsqueeze(0).float()
 
 
 def _pathology_scores(model: torch.nn.Module, tensor: torch.Tensor) -> dict[str, float]:
     with torch.no_grad():
         outputs = model(tensor)[0]
+    if not torch.isfinite(outputs).all() or (outputs < 0).any() or (outputs > 1).any():
+        raise HTTPException(503, "Invalid model output. No prediction was saved.")
     raw = {
         name: float(outputs[i])
         for i, name in enumerate(xrv.datasets.default_pathologies)
@@ -156,8 +163,8 @@ def scores_to_prediction(scores: dict[str, float]) -> Prediction:
 
 
 def _run_inference(image_path: str | Path) -> Prediction:
-    model = get_model()
     tensor = preprocess(image_path)
+    model = get_model()
     scores = _pathology_scores(model, tensor)
     return scores_to_prediction(scores)
 
@@ -196,8 +203,8 @@ def _run_gradcam(
     target_class: str,
     confidence: float,
 ) -> tuple[str, GradCamMeta]:
-    model = get_model()
     tensor = preprocess(image_path)
+    model = get_model()
     result = generate_gradcam_image(
         model=model,
         tensor=tensor,

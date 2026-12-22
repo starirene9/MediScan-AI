@@ -1,11 +1,15 @@
+import { uploadName } from "../../utils/uploadPolicy";
 import { useRef, useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { useIntl } from "react-intl";
 
 interface ImageUploadZoneProps {
   imageUrl: string | null;
-  onImageChange: (url: string, file: File) => void;
+  onImageChange: (url: string | null, file: File | null) => void;
   label?: string;
+  disabled?: boolean;
+  onPreviewError: () => void;
+  onBusy: (busy: boolean) => void;
   fillHeight?: boolean;
 }
 
@@ -14,36 +18,80 @@ const ImageUploadZone = ({
   onImageChange,
   label,
   fillHeight = false,
+  disabled,
+  onPreviewError,
+  onBusy,
 }: ImageUploadZoneProps) => {
   const intl = useIntl();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  const readImageFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      if (typeof e.target?.result === "string") {
-        onImageChange(e.target.result, file);
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState("");
+  const ko = intl.locale === "ko";
+  const es = intl.locale === "es";
+  const select = async (file?: File) => {
+    if (!file || disabled) return;
+    onImageChange(null, null);
+    setChecking(true);
+    onBusy(true);
+    setError("");
+    try {
+      const dicom =
+        /\.dcm$/i.test(file.name) || file.type === "application/dicom";
+      if (!file.size)
+        throw new Error(
+          ko ? "빈 파일입니다." : es ? "Archivo vacío." : "The file is empty.",
+        );
+      if (file.size > 32 * 1024 * 1024)
+        throw new Error(
+          ko
+            ? "32 MiB 이하의 파일을 선택하세요."
+            : es
+              ? "Máximo 32 MiB."
+              : "Maximum file size is 32 MiB.",
+        );
+      if (
+        !dicom &&
+        !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
+          file.type,
+        )
+      ) {
+        throw new Error(
+          ko
+            ? "DICOM, PNG, JPEG, 정적 GIF 또는 WebP를 선택하세요."
+            : es
+              ? "Seleccione DICOM, PNG, JPEG, GIF estático o WebP."
+              : "Select DICOM, PNG, JPEG, static GIF or WebP.",
+        );
       }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    const file = event.dataTransfer.files[0];
-    if (file?.type.startsWith("image/")) {
-      readImageFile(file);
-    }
-  };
-
-  const handleFileInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (file?.type.startsWith("image/")) {
-      readImageFile(file);
+      const body = new FormData();
+      body.append("file", file, uploadName(file));
+      const endpoint = dicom ? "dicom-preview" : "image-preview";
+      const response = await fetch("/api/studies/" + endpoint, {
+        method: "POST",
+        body,
+      });
+      if (!response.ok) {
+        const detail = (await response.json().catch(() => null))?.detail;
+        throw new Error(
+          typeof detail === "string" ? detail : "Image validation failed.",
+        );
+      }
+      const source = await response.blob();
+      const url = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Cannot read image"));
+        reader.readAsDataURL(source);
+      });
+      onImageChange(url, file);
+    } catch (err) {
+      onPreviewError();
+      setError(err instanceof Error ? err.message : "Preview unavailable");
+    } finally {
+      setChecking(false);
+      onBusy(false);
     }
   };
 
@@ -51,7 +99,12 @@ const ImageUploadZone = ({
     <Box
       sx={
         fillHeight
-          ? { flex: 1, minHeight: 240, display: "flex", flexDirection: "column" }
+          ? {
+              flex: 1,
+              minHeight: 240,
+              display: "flex",
+              flexDirection: "column",
+            }
           : undefined
       }
     >
@@ -64,7 +117,20 @@ const ImageUploadZone = ({
         </Typography>
       )}
       <Box
-        onDrop={handleDrop}
+        role="button"
+        tabIndex={0}
+        aria-disabled={disabled}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          void select(e.dataTransfer.files[0]);
+        }}
         onDragOver={(e) => e.preventDefault()}
         onClick={() => fileInputRef.current?.click()}
         onDragEnter={() => setIsDragging(true)}
@@ -97,17 +163,37 @@ const ImageUploadZone = ({
           />
         ) : (
           <Typography color="textSecondary">
-            {intl.formatMessage({ id: "upload_hint" })}
+            {checking
+              ? intl.formatMessage({ id: "loading" })
+              : intl.formatMessage({ id: "upload_hint" })}
           </Typography>
         )}
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          disabled={disabled}
+          accept=".dcm,application/dicom,image/jpeg,image/png,image/gif,image/webp"
           style={{ display: "none" }}
-          onChange={handleFileInputChange}
+          onChange={(e) => {
+            void select(e.currentTarget.files?.[0]);
+            e.currentTarget.value = "";
+          }}
         />
       </Box>
+      <Typography variant="caption" sx={{ mt: 1 }} color="text.secondary">
+        JPEG · PNG · GIF · WebP · DICOM (DX/CR AP/PA) · 32 MiB · 4096 px/side ·
+        12 MP ·{" "}
+        {ko
+          ? "비식별·합성 영상만 사용하세요. 선택 즉시 미리보기 서버로 전송됩니다."
+          : es
+            ? "Solo imágenes anónimas o sintéticas. Se envían al seleccionar."
+            : "Use synthetic or de-identified images only. Selecting a file sends it to the server for validation and preview. Single frames only."}
+      </Typography>
+      {error && (
+        <Typography role="alert" color="error">
+          {error}
+        </Typography>
+      )}
     </Box>
   );
 };
