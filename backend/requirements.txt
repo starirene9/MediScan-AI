@@ -10,3 +10,4 @@ torchvision
 torchxrayvision
 numpy
 Pillow
+pydicom==3.0.1

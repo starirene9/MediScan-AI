@@ -10,6 +10,7 @@ export interface StudyTrendPoint {
 
 interface StudyTrendsState {
   trends: StudyTrendPoint[];
+  requestId?: string;
   loading: boolean;
   error: string | null;
 }
@@ -22,7 +23,7 @@ const initialState: StudyTrendsState = {
 
 export const fetchStudyTrends = createAsyncThunk(
   "studyTrends/fetchStudyTrends",
-  async () => fetchStudyTrendsApi()
+  async () => fetchStudyTrendsApi(90)
 );
 
 export const studyTrendsSlice = createSlice({
@@ -31,17 +32,22 @@ export const studyTrendsSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchStudyTrends.pending, (state) => {
+      .addCase(fetchStudyTrends.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchStudyTrends.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
         state.trends = action.payload;
       })
       .addCase(fetchStudyTrends.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch study trends";
+        state.error = action.error.message === "read_timeout" ? "read_timeout" : "read_failed";
       });
   },
 });

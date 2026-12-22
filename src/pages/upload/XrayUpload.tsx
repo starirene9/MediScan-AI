@@ -1,5 +1,11 @@
+import { nextPatientFields } from "../../utils/uploadPolicy";
 import { useEffect, useState } from "react";
 import {
+  Stepper,
+  Step,
+  StepLabel,
+  Checkbox,
+  FormControlLabel,
   Box,
   Button,
   Paper,
@@ -30,6 +36,7 @@ const XrayUpload = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [samePatient, setSamePatient] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [serverImageUrl, setServerImageUrl] = useState<string | null>(null);
   const [patientName, setPatientName] = useState("");
@@ -43,18 +50,18 @@ const XrayUpload = () => {
   const [gradCamMeta, setGradCamMeta] = useState<GradCamMeta | null>(null);
   const [listening, setListening] = useState(false);
   const [modelReady, setModelReady] = useState(true);
-  const { elapsedSeconds, phaseMessageId, showFirstRunHint } = useAnalysisProgress(
-    analyzing,
-    modelReady
-  );
+  const { elapsedSeconds, phaseMessageId, showFirstRunHint } =
+    useAnalysisProgress(analyzing, modelReady);
   const { startListening, stopListening } = useSpeechToText((text) =>
-    setNotes((prev) => prev + text)
+    setNotes((prev) => prev + text),
   );
 
   const displayImageUrl = serverImageUrl || previewUrl;
   const hasImage = Boolean(previewUrl || file);
   const hasPatientName = patientName.trim().length > 0;
-  const canAnalyze = hasImage && !analyzing;
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const busy = analyzing || previewBusy || saving;
+  const canAnalyze = hasImage && !busy;
 
   useEffect(() => {
     let cancelled = false;
@@ -112,13 +119,13 @@ const XrayUpload = () => {
         setError(
           intl.formatMessage({
             id: err.code === "timeout" ? "analyze_timeout" : "analyze_failed",
-          })
+          }),
         );
       } else {
         setError(
           err instanceof Error
             ? err.message
-            : intl.formatMessage({ id: "analyze_failed" })
+            : intl.formatMessage({ id: "analyze_failed" }),
         );
       }
     } finally {
@@ -147,7 +154,7 @@ const XrayUpload = () => {
           imageUrl: serverImageUrl || displayImageUrl,
           gradCamUrl,
           notes,
-        })
+        }),
       ).unwrap();
       navigate(`/studies/${study.id}`);
     } catch (err) {
@@ -168,30 +175,62 @@ const XrayUpload = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, height: "100%" }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        minHeight: "100%",
+      }}
+    >
       <Box>
         <Typography variant="h6" sx={{ color: "var(--color-navy)" }}>
           {intl.formatMessage({ id: "upload_xray" })}
         </Typography>
       </Box>
 
-      {error && (
-        <Alert severity="error" onClose={() => setError(null)}>
-          {error}
-        </Alert>
-      )}
-
+      <Stepper
+        alternativeLabel
+        activeStep={prediction ? 2 : file ? 1 : 0}
+        sx={{
+          maxWidth: 640,
+          width: "100%",
+          mx: "auto",
+          "& .MuiStepLabel-label.MuiStepLabel-alternativeLabel": { mt: 0.75 },
+        }}
+      >
+        {["step_upload", "step_ai", "step_review"].map((id) => (
+          <Step key={id}>
+            <StepLabel>{intl.formatMessage({ id })}</StepLabel>
+          </Step>
+        ))}
+      </Stepper>
       {!modelReady && !analyzing && (
         <Alert severity="info">
           {intl.formatMessage({ id: "analyze_warming_hint" })}
         </Alert>
       )}
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minHeight: 0 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+          flex: 1,
+          minHeight: 0,
+          width: "100%",
+        }}
+      >
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              md:
+                analyzing || prediction
+                  ? "repeat(2, minmax(0, 1fr))"
+                  : "minmax(0, 1fr)",
+            },
             gap: 2,
             alignItems: "stretch",
           }}
@@ -206,9 +245,25 @@ const XrayUpload = () => {
             }}
           >
             <ImageUploadZone
+              onBusy={setPreviewBusy}
+              onPreviewError={() => {
+                if (file) setPatientName("");
+              }}
+              disabled={busy || listening}
               fillHeight
               imageUrl={previewUrl}
               onImageChange={(url, selectedFile) => {
+                if (url === null) {
+                  const next = nextPatientFields(
+                    { patientName, notes },
+                    Boolean(file),
+                    samePatient,
+                  );
+                  setPatientName(next.patientName);
+                  setNotes(next.notes);
+                  setSamePatient(false);
+                  setPatientNameError(false);
+                }
                 setPreviewUrl(url);
                 setFile(selectedFile);
                 setPrediction(null);
@@ -223,6 +278,7 @@ const XrayUpload = () => {
               fullWidth
               required
               label={intl.formatMessage({ id: "patient_name" })}
+              disabled={busy}
               value={patientName}
               onChange={(e) => {
                 setPatientName(e.target.value);
@@ -237,6 +293,27 @@ const XrayUpload = () => {
                   : " "
               }
             />
+            {file && hasPatientName && (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    size="small"
+                    checked={samePatient}
+                    disabled={busy}
+                    onChange={(e) => setSamePatient(e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="caption">
+                    {intl.locale === "ko"
+                      ? "다음 영상도 같은 환자입니다. 이름만 유지하고 메모는 지웁니다."
+                      : intl.locale === "es"
+                        ? "Mismo paciente para la siguiente imagen. Mantener solo el nombre."
+                        : "Same patient for the next image. Keep name only, clear notes."}
+                  </Typography>
+                }
+              />
+            )}
             <Button
               variant="contained"
               fullWidth
@@ -248,35 +325,42 @@ const XrayUpload = () => {
                 ? intl.formatMessage({ id: "analyzing" })
                 : intl.formatMessage({ id: "run_ai_analysis" })}
             </Button>
+            {!prediction && error && (
+              <Alert severity="error" onClose={() => setError(null)}>
+                {error}
+              </Alert>
+            )}
           </Paper>
 
-          <Paper
-            sx={{
-              p: 2,
-              display: "flex",
-              flexDirection: "column",
-              height: "100%",
-              minWidth: 0,
-            }}
-          >
-            <Typography
-              variant="subtitle1"
-              sx={{ mb: 2, color: "var(--color-navy)" }}
+          {(analyzing || prediction) && (
+            <Paper
+              sx={{
+                p: 2,
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
+                minWidth: 0,
+              }}
             >
-              {intl.formatMessage({ id: "ai_prediction" })}
-            </Typography>
-            <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-              <PredictionPanel
-                prediction={prediction}
-                loading={analyzing}
-                loadingMessageId={phaseMessageId}
-                loadingHintId={
-                  showFirstRunHint ? "analyze_first_run_hint" : undefined
-                }
-                elapsedSeconds={elapsedSeconds}
-              />
-            </Box>
-          </Paper>
+              <Typography
+                variant="subtitle1"
+                sx={{ mb: 2, color: "var(--color-navy)" }}
+              >
+                {intl.formatMessage({ id: "ai_prediction" })}
+              </Typography>
+              <Box sx={{ flex: 1, minHeight: 0 }}>
+                <PredictionPanel
+                  prediction={prediction}
+                  loading={analyzing}
+                  loadingMessageId={phaseMessageId}
+                  loadingHintId={
+                    showFirstRunHint ? "analyze_first_run_hint" : undefined
+                  }
+                  elapsedSeconds={elapsedSeconds}
+                />
+              </Box>
+            </Paper>
+          )}
         </Box>
 
         {prediction && displayImageUrl && (
@@ -306,12 +390,14 @@ const XrayUpload = () => {
             multiline
             rows={4}
             fullWidth
+            disabled={busy}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={intl.formatMessage({ id: "notes_placeholder" })}
           />
           <Tooltip title={listening ? "Stop" : "Voice input"}>
             <IconButton
+              disabled={busy}
               onClick={toggleMic}
               sx={{ position: "absolute", bottom: 16, right: 16 }}
             >
@@ -324,11 +410,17 @@ const XrayUpload = () => {
           </Tooltip>
         </Paper>
 
+        {prediction && error && (
+          <Alert severity="error" onClose={() => setError(null)}>
+            {error}
+          </Alert>
+        )}
+
         {prediction && (
           <Button
             variant="contained"
             color="success"
-            disabled={saving}
+            disabled={saving || previewBusy || analyzing}
             onClick={handleSaveStudy}
           >
             {intl.formatMessage({ id: "save_to_worklist" })}

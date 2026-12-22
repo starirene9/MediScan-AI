@@ -1,0 +1,162 @@
+.ms-viewer {
+  background: #101a2b;
+  color: #e5edf8;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ms-viewer.ms-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  border-radius: 0;
+  overflow: auto;
+}
+.ms-tools,
+.ms-meta,
+.ms-levels:not(:empty) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.ms-tools button {
+  background: #1b2c43;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid #334862;
+  border-radius: 7px;
+  min-height: 34px;
+  padding: 5px 9px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ms-tools button svg {
+  font-size: 18px;
+}
+.ms-tools button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.ms-tools button:hover:not(:disabled),
+.ms-tools button[aria-pressed="true"] {
+  background: #15434d;
+  color: #87f2e6;
+  border-color: #368d97;
+}
+.ms-film {
+  position: relative;
+  height: auto;
+  flex: auto;
+  min-height: 220px;
+  overflow: hidden;
+  background: #03070d;
+  user-select: none;
+}
+.ms-film :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ms-film small {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #071525cf;
+  color: #95e7df;
+  padding: 5px 8px;
+  border-radius: 5px;
+  letter-spacing: 1px;
+}
+.ms-levels label {
+  flex: 1;
+  min-width: 115px;
+  color: #b4cadf;
+}
+.ms-levels input {
+  width: 100%;
+  accent-color: #5ddccb;
+  display: block;
+  margin: 6px 0;
+}
+.ms-levels output {
+  float: right;
+  color: #fff;
+}
+.ms-meta,
+.ms-viewer p {
+  font-size: 12px;
+  color: #c0d0df;
+  border-top: 1px solid #293952;
+  justify-content: space-between;
+}
+.ms-viewer p {
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.ms-viewer {
+  container-type: inline-size;
+  border: 1px solid #334862;
+}
+.ms-panes {
+  display: flex;
+  flex: 1 0 auto;
+  min-height: clamp(300px, 43vh, 600px);
+  gap: 2px;
+  background: #53677c;
+}
+.ms-panes .ms-film {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ms-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #5eead4;
+  box-shadow: 0 0 4px #000;
+  pointer-events: none;
+}
+.ms-expanded {
+  overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.ms-expanded .ms-tools:first-child {
+  position: sticky;
+  top: 0;
+  background: #101a2b;
+  z-index: 2;
+}
+.ms-tools button {
+  min-height: 40px;
+  justify-content: center;
+}
+.ms-tools button:focus-visible,
+.ms-levels input:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .ms-tools button {
+    min-height: 44px;
+  }
+}
+@container (max-width: 540px) {
+  .ms-pair {
+    flex-direction: column;
+  }
+  .ms-pair .ms-film {
+    flex: 1 0 250px;
+    height: 250px;
+  }
+}

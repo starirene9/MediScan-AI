@@ -8,4 +8,4 @@
  */
 export type ThemeId = "legacy" | "clinical-slate";
 
-export const ACTIVE_THEME: ThemeId = "legacy";
+export const ACTIVE_THEME: ThemeId = "clinical-slate";

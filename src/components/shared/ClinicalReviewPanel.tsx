@@ -13,11 +13,8 @@ import {
   Chip,
 } from "@mui/material";
 import { useIntl } from "react-intl";
-import {
-  FINAL_LABEL_OPTIONS,
-  Study,
-  isNormalPrediction,
-} from "../../types/study";
+import type { Study } from "../../types/study";
+import { acceptedReview, overrideDraft, overrideOptions } from "./reviewDraft";
 
 interface ClinicalReviewPanelProps {
   study: Study;
@@ -50,6 +47,8 @@ const ClinicalReviewPanel = ({
   const [error, setError] = useState<string | null>(null);
 
   const review = study.review;
+  const options = overrideOptions(study.prediction.label);
+  const canSave = options.some(label => label === finalLabel);
 
   useEffect(() => {
     setEditing(false);
@@ -57,12 +56,12 @@ const ClinicalReviewPanel = ({
     setNote(study.review?.note ?? "");
     setFinalLabel(study.prediction.label);
     setError(null);
-  }, [study.id, study.review?.decision, study.review?.finalLabel, study.prediction.label]);
+  }, [study.id, study.review?.decision, study.review?.finalLabel, study.review?.note, study.prediction.label]);
 
   const handleAccept = async () => {
     setError(null);
     try {
-      await onSubmit({ decision: "accepted", note: note.trim() });
+      await onSubmit(acceptedReview(review));
       setEditing(false);
       setMode("idle");
     } catch (err) {
@@ -71,7 +70,7 @@ const ClinicalReviewPanel = ({
   };
 
   const handleOverride = async () => {
-    if (finalLabel === study.prediction.label) {
+    if (!canSave) {
       setError(intl.formatMessage({ id: "review_override_same_label" }));
       return;
     }
@@ -214,9 +213,9 @@ const ClinicalReviewPanel = ({
             disabled={submitting}
             onClick={() => {
               setMode("override");
-              setFinalLabel(
-                isNormalPrediction(study.prediction.label) ? "Nodule" : "Normal"
-              );
+              const draft = overrideDraft(study.prediction.label, review);
+              setFinalLabel(draft.label);
+              setNote(draft.note);
               setError(null);
             }}
           >
@@ -238,7 +237,7 @@ const ClinicalReviewPanel = ({
         </Stack>
       ) : (
         <Stack spacing={1.5}>
-          <FormControl fullWidth size="small">
+          <FormControl required disabled={submitting} fullWidth size="small">
             <InputLabel id="final-label-select">
               {intl.formatMessage({ id: "final_label" })}
             </InputLabel>
@@ -248,7 +247,7 @@ const ClinicalReviewPanel = ({
               value={finalLabel}
               onChange={(e) => setFinalLabel(e.target.value)}
             >
-              {FINAL_LABEL_OPTIONS.filter((label) => label !== study.prediction.label).map(
+              {options.map(
                 (label) => (
                   <MenuItem key={label} value={label}>
                     {intl.formatMessage({
@@ -262,6 +261,7 @@ const ClinicalReviewPanel = ({
           </FormControl>
           <TextField
             size="small"
+            disabled={submitting}
             multiline
             minRows={2}
             fullWidth
@@ -274,7 +274,7 @@ const ClinicalReviewPanel = ({
             <Button
               variant="contained"
               color="warning"
-              disabled={submitting}
+              disabled={submitting || !canSave}
               onClick={handleOverride}
             >
               {intl.formatMessage({ id: "review_save_override" })}

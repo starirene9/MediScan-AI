@@ -1,27 +1,25 @@
 import { IconButton, Tooltip } from "@mui/material";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
-import { useIntl } from "react-intl";
+import { messages } from "../../locales/messages";
 import { useColorMode } from "../../context/ColorModeContext";
 
 interface ColorModeToggleProps {
+  locale: string;
   iconColor?: string;
 }
 
-const ColorModeToggle = ({ iconColor }: ColorModeToggleProps) => {
-  const intl = useIntl();
+const ColorModeToggle = ({ iconColor, locale }: ColorModeToggleProps) => {
+  const strings = messages[locale] || messages.en;
   const { mode, toggleColorMode } = useColorMode();
   const isDark = mode === "dark";
 
   return (
-    <Tooltip
-      title={intl.formatMessage({
-        id: isDark ? "dark_mode_on" : "dark_mode_off",
-      })}
-    >
+    <Tooltip title={isDark ? strings.dark_mode_on : strings.dark_mode_off}>
       <IconButton
         onClick={toggleColorMode}
-        aria-label={intl.formatMessage({ id: "dark_mode" })}
+        aria-label={strings.dark_mode}
+        aria-pressed={isDark}
         sx={iconColor ? { color: iconColor } : undefined}
       >
         {isDark ? <DarkModeOutlinedIcon /> : <LightModeOutlinedIcon />}

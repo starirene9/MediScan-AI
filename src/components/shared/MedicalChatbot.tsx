@@ -1,4 +1,4 @@
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -13,14 +13,14 @@ import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import { useIntl } from "react-intl";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { useNav } from "../../context/NavContext";
 import { RootState } from "../../store/store";
 import { sendClinicalChat } from "../../services/apiClient";
 import { LAYOUT } from "../../theme/layout";
+
+const ChatMarkdown = lazy(() => import("./ChatMarkdown"));
 
 type ChatRole = "assistant" | "user";
 
@@ -312,16 +312,9 @@ const MedicalChatbot = () => {
                           component="div"
                           sx={MARKDOWN_SX}
                         >
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={{
-                              a: (props) => (
-                                <a {...props} target="_blank" rel="noreferrer" />
-                              ),
-                            }}
-                          >
-                            {message.text ?? ""}
-                          </ReactMarkdown>
+                          <Suspense fallback={message.text}>
+                            <ChatMarkdown text={message.text ?? ""} />
+                          </Suspense>
                         </Typography>
                       ) : (
                         <Typography

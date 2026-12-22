@@ -12,6 +12,7 @@ import {
 
 interface StudiesState {
   studies: { [id: string]: Study };
+  requestId?: string;
   loading: boolean;
   error: string | null;
   selectedStudyId: string | null;
@@ -130,17 +131,22 @@ export const studiesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchStudiesData.pending, (state) => {
+      .addCase(fetchStudiesData.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchStudiesData.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
         state.studies = action.payload;
       })
       .addCase(fetchStudiesData.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch studies";
+        state.error = action.error.message === "read_timeout" ? "read_timeout" : "read_failed";
       })
       .addCase(fetchStudyById.fulfilled, (state, action) => {
         state.studies[action.payload.id] = action.payload;
