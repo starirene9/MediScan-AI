@@ -32,7 +32,7 @@ const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
         >
           {name}
           {finding.positive ? (
-            <Chip
+            <Chip component="span"
               label={intl.formatMessage({ id: "finding_positive", defaultMessage: "positive" })}
               size="small"
               color="error"

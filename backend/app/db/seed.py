@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.models.entities import StudyEntity
 
 # Relative offsets from "now" so dashboard trends always include seed data.
@@ -171,6 +172,9 @@ def refresh_seed_upload_dates(db: Session) -> None:
     for spec in SEED_SPECS:
         entity = db.get(StudyEntity, spec["id"])
         if entity is None:
+            continue
+        # A local review is user work, even if the original image was seeded.
+        if not settings.demo_mode and entity.review_decision:
             continue
         entity.uploaded_at = _uploaded_at(spec["days_ago"], spec["hour"], spec["minute"])
         entity.prediction_label = spec["prediction_label"]
