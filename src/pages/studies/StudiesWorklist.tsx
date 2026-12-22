@@ -13,13 +13,14 @@ import {
   Tooltip,
   Typography,
   useMediaQuery,
-  useTheme,
+  TextField,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch, useSelector } from "react-redux";
 import { useIntl } from "react-intl";
-import { useNavigate } from "react-router-dom";
+import { filterStudies } from "./worklistFilters";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppDispatch, RootState } from "../../store/store";
 import {
   fetchStudiesData,
@@ -35,8 +36,31 @@ import StudyEditDialog, { StudyEditValues } from "./StudyEditDialog";
 import useDemoMode from "../../hooks/useDemoMode";
 
 const StudiesWorklist = () => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const useBottomSheet = useMediaQuery("(max-width: 899px)");
+  const isMobile = useMediaQuery("(max-width: 1399px)");
+  const [params, setParams] = useSearchParams();
+  const choices = {
+    pending: "review_badge_pending",
+    accepted: "review_badge_accepted",
+    overridden: "overridden",
+    abnormal: "stat_abnormal",
+  };
+  const status = Object.keys(choices).includes(params.get("status") ?? "")
+    ? params.get("status")!
+    : "";
+  const period = Number(params.get("days"));
+  const days = [7, 30, 90].includes(period) ? period : 0;
+  const score = params.get("sort") === "score";
+  const update = (key: string, value: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
   const [searchTerm, setSearchTerm] = useState("");
   const [editOpen, setEditOpen] = useState(false);
   const [deleteStudyId, setDeleteStudyId] = useState<string | null>(null);
@@ -44,11 +68,23 @@ const StudiesWorklist = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { studies, selectedStudyId, mutating } = useSelector(
-    (state: RootState) => state.studies
+    (state: RootState) => state.studies,
   );
   const intl = useIntl();
   const demoMode = useDemoMode();
-  const selectedStudy = selectedStudyId ? studies[selectedStudyId] ?? null : null;
+  const rows = filterStudies(
+    Object.values(studies),
+    searchTerm,
+    status,
+    days,
+    score,
+  );
+  const activeId = rows.some((row) => row.id === selectedStudyId)
+    ? selectedStudyId
+    : (rows[0]?.id ?? null);
+  const selectedStudy = selectedStudyId
+    ? (studies[selectedStudyId] ?? null)
+    : null;
 
   useEffect(() => {
     dispatch(fetchStudiesData());
@@ -86,13 +122,12 @@ const StudiesWorklist = () => {
       updateStudyFields(
         demoMode
           ? { id: selectedStudy.id, notes: values.notes }
-          : { id: selectedStudy.id, ...values }
-      )
+          : { id: selectedStudy.id, ...values },
+      ),
     ).unwrap();
     dispatch(selectStudy(selectedStudy.id));
     setEditOpen(false);
     setDrawerOpen(false);
-    navigate("/studies");
   };
 
   const handleSubmitReview = async (payload: {
@@ -107,12 +142,11 @@ const StudiesWorklist = () => {
         decision: payload.decision,
         finalLabel: payload.finalLabel,
         note: payload.note,
-      })
+      }),
     ).unwrap();
     dispatch(selectStudy(selectedStudy.id));
     setEditOpen(false);
     setDrawerOpen(false);
-    navigate("/studies");
   };
 
   const handleDeleteRequest = (id: string) => {
@@ -130,12 +164,13 @@ const StudiesWorklist = () => {
 
   const detailCard = (
     <StudyDetailCard
-      selectedStudyId={selectedStudyId}
-      onEdit={() => setEditOpen(true)}
+      selectedStudyId={activeId}
+      onEdit={() => {
+        if (activeId) dispatch(selectStudy(activeId));
+        setEditOpen(true);
+      }}
       onDelete={
-        demoMode
-          ? undefined
-          : () => selectedStudyId && handleDeleteRequest(selectedStudyId)
+        demoMode ? undefined : () => activeId && handleDeleteRequest(activeId)
       }
     />
   );
@@ -146,7 +181,7 @@ const StudiesWorklist = () => {
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        minHeight: 0,
+        minHeight: { xs: 620, sm: 500 },
         minWidth: 0,
         maxWidth: "100%",
         overflow: "hidden",
@@ -156,18 +191,17 @@ const StudiesWorklist = () => {
       <Box
         sx={{
           flex: "0 0 auto",
-          maxHeight: "15%",
           minHeight: 0,
           flexShrink: 0,
           display: "flex",
           flexDirection: "column",
-          gap: 0.75,
+          gap: 1.75,
         }}
       >
         <Stack
-          direction="row"
+          direction={{ xs: "column", sm: "row" }}
           spacing={1.5}
-          alignItems="center"
+          alignItems={{ xs: "stretch", sm: "center" }}
           justifyContent="space-between"
           sx={{ minHeight: 0 }}
         >
@@ -185,14 +219,70 @@ const StudiesWorklist = () => {
           </Button>
         </Stack>
 
-        <SearchFilter
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          label={intl.formatMessage({ id: "search_studies" })}
-          placeholder={intl.formatMessage({ id: "search_studies_placeholder" })}
-          showLabel={false}
-          maxWidth={{ xs: "100%", sm: "50%" }}
-        />
+        <Box
+          sx={{
+            display: "grid",
+            gap: 1,
+            gridTemplateColumns: {
+              xs: "1fr 1fr",
+              sm: "minmax(0,1fr) 192px 142px",
+            },
+          }}
+        >
+          <Box sx={{ gridColumn: { xs: "1/-1", sm: "auto" } }}>
+            <SearchFilter
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              label={intl.formatMessage({ id: "search_studies" })}
+              placeholder={intl.formatMessage({
+                id: "search_studies_placeholder",
+              })}
+            />
+          </Box>
+          <TextField
+            select
+            size="small"
+            label={intl.formatMessage({ id: "clinical_review" })}
+            value={status}
+            onChange={(e) => update("status", e.target.value)}
+            SelectProps={{ native: true }}
+            InputLabelProps={{ shrink: true }}
+          >
+            <option value="">{intl.formatMessage({ id: "all_status" })}</option>
+            {Object.entries(choices).map(([value, key]) => (
+              <option value={value} key={value}>
+                {intl.formatMessage({ id: key })}
+              </option>
+            ))}
+          </TextField>
+          <TextField
+            select
+            size="small"
+            label={intl.formatMessage({ id: "uploaded_at" })}
+            value={days}
+            onChange={(e) =>
+              update("days", e.target.value === "0" ? "" : e.target.value)
+            }
+            SelectProps={{ native: true }}
+            InputLabelProps={{ shrink: true }}
+          >
+            <option value="0">{intl.formatMessage({ id: "all_dates" })}</option>
+            {[7, 30, 90].map((n) => (
+              <option value={n} key={n}>
+                {intl.formatMessage({ id: "filter_days" }, { days: n })}
+              </option>
+            ))}
+          </TextField>
+        </Box>
+        {score && (
+          <Button
+            size="small"
+            sx={{ alignSelf: "flex-start" }}
+            onClick={() => update("sort", "")}
+          >
+            {intl.formatMessage({ id: "confidence_order" })} ×
+          </Button>
+        )}
       </Box>
 
       <Box
@@ -200,7 +290,7 @@ const StudiesWorklist = () => {
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
           gap: 1.5,
-          flex: "1 1 85%",
+          flex: "1 1 auto",
           minHeight: 0,
           minWidth: 0,
           overflow: "hidden",
@@ -218,7 +308,9 @@ const StudiesWorklist = () => {
           }}
         >
           <StudiesTable
-            searchTerm={searchTerm}
+            key={JSON.stringify([searchTerm, status, days, score])}
+            filtered={rows}
+            activeId={activeId}
             onSelectStudy={handleSelectStudy}
             onEditStudy={(id) => {
               dispatch(selectStudy(id));
@@ -237,7 +329,7 @@ const StudiesWorklist = () => {
               p: 2,
               display: "flex",
               flexDirection: "column",
-              overflow: "hidden",
+              overflowY: "auto",
             }}
           >
             {detailCard}
@@ -246,14 +338,15 @@ const StudiesWorklist = () => {
       </Box>
 
       <Drawer
-        anchor="bottom"
+        anchor={useBottomSheet ? "bottom" : "right"}
         open={isMobile && drawerOpen && Boolean(selectedStudyId)}
         onClose={() => setDrawerOpen(false)}
         PaperProps={{
           sx: {
-            maxHeight: "85vh",
+            width: useBottomSheet ? "100%" : 400,
+            maxHeight: useBottomSheet ? "90dvh" : "100dvh",
             borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
+            borderTopRightRadius: useBottomSheet ? 16 : 0,
             px: 2,
             pt: 1,
             pb: 2,
@@ -274,6 +367,7 @@ const StudiesWorklist = () => {
         >
           <Box
             sx={{
+              display: useBottomSheet ? "block" : "none",
               width: 40,
               height: 4,
               borderRadius: 2,
@@ -300,7 +394,9 @@ const StudiesWorklist = () => {
             </Tooltip>
           </Box>
         </Box>
-        <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{detailCard}</Box>
+        <Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
+          {detailCard}
+        </Box>
       </Drawer>
 
       <StudyEditDialog
@@ -324,15 +420,12 @@ const StudiesWorklist = () => {
           <Typography>
             {intl.formatMessage(
               { id: "confirm_delete_study" },
-              { id: deleteStudyId ?? "" }
+              { id: deleteStudyId ?? "" },
             )}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button
-            onClick={() => setDeleteStudyId(null)}
-            disabled={mutating}
-          >
+          <Button onClick={() => setDeleteStudyId(null)} disabled={mutating}>
             {intl.formatMessage({ id: "cancel" })}
           </Button>
           <Button

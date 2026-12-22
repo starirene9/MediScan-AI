@@ -15,12 +15,18 @@ const Main = () => {
   const { pathname } = useLocation();
   const isFullHeightPage = pathname === "/" || pathname === "/studies";
 
+  const isStudyDetail = pathname.startsWith("/studies/");
+
   return (
     <main
-      className={`transition-all duration-300 mt-20 p-3 flex-1 h-[calc(100vh-128px)] ${
-        isFullHeightPage ? "overflow-hidden" : "overflow-y-auto"
-      } ${isOpen ? "ml-44" : "ml-22"}`}
-      style={{ backgroundColor: "var(--color-surface)" }}
+      className={`min-w-0 overflow-y-auto transition-[margin-left] duration-300 mt-16 p-3 flex-1 h-[calc(100vh-112px)] ${isOpen ? "ml-44" : "ml-22"}`}
+      style={{
+        backgroundColor: "var(--color-surface)",
+        // Keep a gutter below the fixed header even when the viewer scrolls.
+        borderTop: isStudyDetail
+          ? "clamp(12px, 1.7vw, 24px) solid var(--color-surface)"
+          : undefined,
+      }}
     >
       <div className={isFullHeightPage ? "h-full min-h-0" : undefined}>
         <Suspense

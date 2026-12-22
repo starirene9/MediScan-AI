@@ -56,8 +56,8 @@ const StudyDetailCard = ({
   return (
     <Box
       sx={{
-        height: "100%",
-        minHeight: 0,
+        minHeight: "100%",
+        height: "auto",
         display: "flex",
         flexDirection: "column",
         gap: 1.5,
@@ -105,7 +105,7 @@ const StudyDetailCard = ({
         </Box>
       </Card>
 
-      <Stack spacing={1.25} sx={{ flex: 1, minHeight: 0 }}>
+      <Stack spacing={1.25} sx={{ flex: "1 0 auto" }}>
         <Box>
           <Typography variant="caption" color="textSecondary">
             {intl.formatMessage({ id: "modality" })}
@@ -141,6 +141,14 @@ const StudyDetailCard = ({
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {intl.formatMessage({ id: "clinical_review_open_detail_hint" })}
+          </Typography>
+        </Box>
+        <Box>
+          <Typography variant="caption" color="text.secondary" display="block">
+            {intl.formatMessage({ id: "radiologist_notes" })}
+          </Typography>
+          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {study.notes?.trim() || "—"}
           </Typography>
         </Box>
       </Stack>

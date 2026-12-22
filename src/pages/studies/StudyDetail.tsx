@@ -1,3 +1,4 @@
+import LoadError from "../../components/shared/LoadError";
 import { useEffect, useState } from "react";
 import {
   Box,
@@ -33,7 +34,7 @@ const StudyDetail = () => {
   const navigate = useNavigate();
   const intl = useIntl();
   const dispatch = useDispatch<AppDispatch>();
-  const { studies, loading, mutating } = useSelector((state: RootState) => state.studies);
+  const { studies, loading, mutating, error } = useSelector((state: RootState) => state.studies);
   const study = id ? studies[id] : null;
   const [notes, setNotes] = useState("");
   const [notesError, setNotesError] = useState<string | null>(null);
@@ -98,6 +99,7 @@ const StudyDetail = () => {
     }
   };
 
+  if (!study && error) return <LoadError error={error} retry={() => dispatch(fetchStudiesData())} />;
   if (loading && !study) {
     return <LinearProgress />;
   }
@@ -116,7 +118,7 @@ const StudyDetail = () => {
   }
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, height: "100%" }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minHeight: "100%" }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         <IconButton onClick={() => navigate("/studies")}>
           <ArrowBackIcon />
@@ -129,7 +131,7 @@ const StudyDetail = () => {
       {study && <StudyMetadataBar study={study} />}
 
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, flex: 1 }}>
-        <Paper sx={{ flex: "1 1 45%", p: 2, minWidth: 280 }}>
+        <Paper sx={{ flex: "1 1 360px", p: 2, minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ mb: 1, color: "var(--color-navy)" }}>
             {intl.formatMessage({ id: "xray_image" })}
           </Typography>
@@ -148,12 +150,12 @@ const StudyDetail = () => {
           />
         </Paper>
 
-        <Box sx={{ flex: "1 1 45%", display: "flex", flexDirection: "column", gap: 2, minWidth: 280 }}>
+        <Box sx={{ flex: "1 1 360px", display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
           <Paper sx={{ p: 2 }}>
             <Typography variant="subtitle1" sx={{ mb: 2, color: "var(--color-navy)" }}>
               {intl.formatMessage({ id: "ai_prediction" })}
             </Typography>
-            <PredictionPanel
+            <PredictionPanel key={id}
               prediction={study?.prediction ?? null}
               loading={loading && !study}
             />

@@ -17,7 +17,11 @@ import ColorModeToggle from "../../components/shared/ColorModeToggle";
 import { APP_NAME } from "../../config/features";
 import { messages } from "../../locales/messages";
 
-const Login: React.FC<AuthProps & { locale: string }> = ({ setIsAuthenticatedLS, setLocale, locale }) => {
+const Login: React.FC<AuthProps & { locale: string }> = ({
+  setIsAuthenticatedLS,
+  setLocale,
+  locale,
+}) => {
   const [credentials, setCredentials] = useState({
     username: "",
     password: "",
@@ -62,7 +66,9 @@ const Login: React.FC<AuthProps & { locale: string }> = ({ setIsAuthenticatedLS,
     <Box
       sx={{
         flex: 1,
-        minHeight: "100vh",
+        minHeight: "100dvh",
+        backgroundImage:
+          "radial-gradient(ellipse at 20% 10%, #2563eb1c, transparent 60%), radial-gradient(ellipse at 90% 90%, #0d948823, transparent 55%)",
         width: "100%",
         bgcolor: "background.default",
         display: "flex",
@@ -70,7 +76,7 @@ const Login: React.FC<AuthProps & { locale: string }> = ({ setIsAuthenticatedLS,
         justifyContent: "center",
         position: "relative",
         px: 2,
-        py: 4,
+        py: 8,
       }}
     >
       <Box sx={{ position: "absolute", top: 16, right: 16 }}>
@@ -80,9 +86,11 @@ const Login: React.FC<AuthProps & { locale: string }> = ({ setIsAuthenticatedLS,
       <Paper
         elevation={4}
         sx={{
-          p: 4,
+          p: { xs: 3, sm: 5 },
+          borderTop: "4px solid #0d9488",
+          boxShadow: "0 18px 64px #0f172a20",
           width: "100%",
-          maxWidth: 400,
+          maxWidth: 440,
           textAlign: "center",
           borderRadius: 2,
         }}

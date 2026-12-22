@@ -21,6 +21,33 @@ export interface HealthPayload {
   demoMode: boolean;
 }
 
+class HttpError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+// Only idempotent reads are retried. The deadline includes reading the response body.
+async function read<T>(path: string): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      return await request<T>(path, { signal: controller.signal });
+    } catch (error) {
+      const transient = controller.signal.aborted || error instanceof TypeError ||
+        (error instanceof HttpError && [408, 500, 502, 503, 504].includes(error.status));
+      if (attempt >= 1 || !transient) {
+        if (controller.signal.aborted) throw new Error("read_timeout");
+        throw error;
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
   if (!response.ok) {
@@ -31,7 +58,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // ignore parse errors
     }
-    throw new Error(
+    throw new HttpError(response.status,
       typeof detail === "string" ? detail : `Request failed (${response.status})`
     );
   }
@@ -65,7 +92,7 @@ async function requestWithTimeout<T>(
 }
 
 export async function fetchHealth(): Promise<HealthPayload> {
-  return request<HealthPayload>("/api/health");
+  return read<HealthPayload>("/api/health");
 }
 
 function normalizeStudy(raw: Study): Study {
@@ -90,12 +117,12 @@ function normalizeStudy(raw: Study): Study {
 }
 
 export async function fetchStudies(): Promise<Study[]> {
-  const studies = await request<Study[]>("/api/studies");
+  const studies = await read<Study[]>("/api/studies");
   return studies.map(normalizeStudy);
 }
 
 export async function fetchStudy(id: string): Promise<Study> {
-  return normalizeStudy(await request<Study>(`/api/studies/${id}`));
+  return normalizeStudy(await read<Study>(`/api/studies/${id}`));
 }
 
 export async function createStudy(payload: {
@@ -220,7 +247,7 @@ export interface DashboardStatsPayload {
 }
 
 export async function fetchDashboardStatsApi(): Promise<DashboardStatsPayload> {
-  const data = await request<DashboardStatsPayload>("/api/dashboard/stats");
+  const data = await read<DashboardStatsPayload>("/api/dashboard/stats");
   return {
     ...data,
     stats: {
@@ -243,7 +270,7 @@ export interface StudyTrendPoint {
 export async function fetchStudyTrendsApi(
   days = 30
 ): Promise<StudyTrendPoint[]> {
-  return request<StudyTrendPoint[]>(`/api/dashboard/trends?days=${days}`);
+  return read<StudyTrendPoint[]>(`/api/dashboard/trends?days=${days}`);
 }
 
 export interface ChatApiMessage {

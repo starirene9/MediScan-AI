@@ -1,3 +1,5 @@
+import ShieldOutlined from "@mui/icons-material/ShieldOutlined";
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
 import { uploadName } from "../../utils/uploadPolicy";
 import { useRef, useState } from "react";
 import { Box, Typography } from "@mui/material";
@@ -65,8 +67,12 @@ const ImageUploadZone = ({
               : "Select DICOM, PNG, JPEG, static GIF or WebP.",
         );
       }
+      // Use the same bytes even if the source file changes after preview.
+      const snapshot = new File([await file.arrayBuffer()], uploadName(file), {
+        type: file.type,
+      });
       const body = new FormData();
-      body.append("file", file, uploadName(file));
+      body.append("file", snapshot);
       const endpoint = dicom ? "dicom-preview" : "image-preview";
       const response = await fetch("/api/studies/" + endpoint, {
         method: "POST",
@@ -85,7 +91,7 @@ const ImageUploadZone = ({
         reader.onerror = () => reject(new Error("Cannot read image"));
         reader.readAsDataURL(source);
       });
-      onImageChange(url, file);
+      onImageChange(url, snapshot);
     } catch (err) {
       onPreviewError();
       setError(err instanceof Error ? err.message : "Preview unavailable");
@@ -117,7 +123,27 @@ const ImageUploadZone = ({
         </Typography>
       )}
       <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 1,
+          p: 1.25,
+          mb: 1.5,
+          borderRadius: 1,
+          bgcolor: "action.hover",
+        }}
+      >
+        <ShieldOutlined color="secondary" fontSize="small" />
+        <Typography variant="body2">
+          {intl.formatMessage({ id: "upload_privacy" })}
+        </Typography>
+      </Box>
+      <Box
         role="button"
+        aria-label={intl.formatMessage({
+          id: checking ? "validating" : "upload_hint",
+        })}
+        aria-busy={checking}
         tabIndex={0}
         aria-disabled={disabled}
         onKeyDown={(e) => {
@@ -138,7 +164,12 @@ const ImageUploadZone = ({
         sx={{
           border: "2px dashed",
           borderColor: isDragging ? "primary.main" : "divider",
-          bgcolor: isDragging ? "action.hover" : "background.paper",
+          bgcolor: imageUrl
+            ? "#0b1627"
+            : isDragging
+              ? "action.selected"
+              : "background.default",
+          "&:hover": { borderColor: "primary.main" },
           ...(fillHeight ? { flex: 1, minHeight: 200 } : { height: 360 }),
           display: "flex",
           justifyContent: "center",
@@ -157,14 +188,23 @@ const ImageUploadZone = ({
             alt="X-ray"
             sx={{
               maxWidth: "100%",
-              maxHeight: "100%",
+              maxHeight: "min(48vh, 450px)",
               objectFit: "contain",
             }}
           />
         ) : (
           <Typography color="textSecondary">
+            <CloudUploadOutlined
+              sx={{
+                display: "block",
+                mx: "auto",
+                mb: 1.5,
+                color: "primary.main",
+                fontSize: 44,
+              }}
+            />
             {checking
-              ? intl.formatMessage({ id: "loading" })
+              ? intl.formatMessage({ id: "validating" })
               : intl.formatMessage({ id: "upload_hint" })}
           </Typography>
         )}
@@ -180,15 +220,34 @@ const ImageUploadZone = ({
           }}
         />
       </Box>
-      <Typography variant="caption" sx={{ mt: 1 }} color="text.secondary">
-        JPEG · PNG · GIF · WebP · DICOM (DX/CR AP/PA) · 32 MiB · 4096 px/side ·
-        12 MP ·{" "}
-        {ko
-          ? "비식별·합성 영상만 사용하세요. 선택 즉시 미리보기 서버로 전송됩니다."
-          : es
-            ? "Solo imágenes anónimas o sintéticas. Se envían al seleccionar."
-            : "Use synthetic or de-identified images only. Selecting a file sends it to the server for validation and preview. Single frames only."}
-      </Typography>
+      <Box
+        display="flex"
+        gap={0.75}
+        alignItems="center"
+        flexWrap="wrap"
+        mt={1.5}
+      >
+        {["DICOM (DX/CR · AP/PA)", "JPEG", "PNG", "WebP", "GIF"].map(
+          (format) => (
+            <Typography
+              key={format}
+              variant="caption"
+              sx={{
+                px: 1,
+                py: 0.25,
+                borderRadius: 0.6,
+                fontWeight: 600,
+                bgcolor: "action.hover",
+              }}
+            >
+              {format}
+            </Typography>
+          ),
+        )}
+        <Typography variant="body2" color="text.secondary">
+          {intl.formatMessage({ id: "upload_limits" })}
+        </Typography>
+      </Box>
       {error && (
         <Typography role="alert" color="error">
           {error}

@@ -3,8 +3,12 @@ import type { ColorMode } from "./colorMode";
 import { darkMuiOverrides } from "./darkPalette";
 import type { AppPalette } from "./palettes";
 
-export const createAppTheme = (palette: AppPalette, mode: ColorMode = "light") => {
-  const mui = mode === "dark" ? { ...palette.mui, ...darkMuiOverrides } : palette.mui;
+export const createAppTheme = (
+  palette: AppPalette,
+  mode: ColorMode = "light",
+) => {
+  const mui =
+    mode === "dark" ? { ...palette.mui, ...darkMuiOverrides } : palette.mui;
 
   return createTheme({
     palette: {
@@ -38,13 +42,28 @@ export const createAppTheme = (palette: AppPalette, mode: ColorMode = "light") =
       },
     },
     shape: {
-      borderRadius: 8,
+      borderRadius: 12,
     },
     components: {
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: {
+            textTransform: "none",
+            fontWeight: 650,
+            borderRadius: 9,
+            minHeight: 40,
+          },
+        },
+      },
       MuiPaper: {
         styleOverrides: {
           root: {
             backgroundImage: "none",
+            "&.MuiPaper-elevation1, &.MuiPaper-elevation2": {
+              border: "1px solid var(--color-border)",
+              boxShadow: "0 2px 5px #0f172a08",
+            },
           },
         },
       },
@@ -52,6 +71,10 @@ export const createAppTheme = (palette: AppPalette, mode: ColorMode = "light") =
         styleOverrides: {
           root: {
             backgroundImage: "none",
+            "&.MuiPaper-elevation1, &.MuiPaper-elevation2": {
+              border: "1px solid var(--color-border)",
+              boxShadow: "0 2px 5px #0f172a08",
+            },
           },
         },
       },

@@ -1,4 +1,3 @@
-import packageJson from "../../../package.json";
 import MedicalChatbot from "../shared/MedicalChatbot";
 import { useNav } from "../../context/NavContext";
 
@@ -16,7 +15,7 @@ const Footer = () => {
         <MedicalChatbot />
       </div>
       <p className="font-normal text-sm shrink-0 pr-2">
-        © 2026 MediScan AI by Bitna Gu | v{packageJson.version}
+        © 2026 MediScan AI by Bitna Gu
       </p>
     </footer>
   );

@@ -26,13 +26,13 @@ const StudyMetadataBar = ({ study }: StudyMetadataBarProps) => {
         borderColor: "divider",
       }}
     >
-      <Typography variant="body2" fontWeight={600}>
+      <Typography variant="body2" fontWeight={600} sx={{ overflowWrap: "anywhere" }}>
         {study.patientName}
       </Typography>
       <Typography variant="body2" color="text.secondary">
         · {study.modality}
       </Typography>
-      <Stack direction="row" spacing={1} sx={{ ml: { sm: "auto" }, flexWrap: "wrap" }}>
+      <Stack direction="row" useFlexGap spacing={1} sx={{ ml: { sm: "auto" }, flexWrap: "wrap" }}>
         <Chip size="small" label={study.id} variant="outlined" />
         <ConfidenceChip
           label={study.prediction.label}

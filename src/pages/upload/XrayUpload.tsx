@@ -1,6 +1,9 @@
 import { nextPatientFields } from "../../utils/uploadPolicy";
 import { useEffect, useState } from "react";
 import {
+  Stepper,
+  Step,
+  StepLabel,
   Checkbox,
   FormControlLabel,
   Box,
@@ -173,7 +176,12 @@ const XrayUpload = () => {
 
   return (
     <Box
-      sx={{ display: "flex", flexDirection: "column", gap: 2, height: "100%" }}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        minHeight: "100%",
+      }}
     >
       <Box>
         <Typography variant="h6" sx={{ color: "var(--color-navy)" }}>
@@ -181,12 +189,22 @@ const XrayUpload = () => {
         </Typography>
       </Box>
 
-      {error && (
-        <Alert severity="error" onClose={() => setError(null)}>
-          {error}
-        </Alert>
-      )}
-
+      <Stepper
+        alternativeLabel
+        activeStep={prediction ? 2 : file ? 1 : 0}
+        sx={{
+          maxWidth: 640,
+          width: "100%",
+          mx: "auto",
+          "& .MuiStepLabel-label.MuiStepLabel-alternativeLabel": { mt: 0.75 },
+        }}
+      >
+        {["step_upload", "step_ai", "step_review"].map((id) => (
+          <Step key={id}>
+            <StepLabel>{intl.formatMessage({ id })}</StepLabel>
+          </Step>
+        ))}
+      </Stepper>
       {!modelReady && !analyzing && (
         <Alert severity="info">
           {intl.formatMessage({ id: "analyze_warming_hint" })}
@@ -200,12 +218,19 @@ const XrayUpload = () => {
           gap: 2,
           flex: 1,
           minHeight: 0,
+          width: "100%",
         }}
       >
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              md:
+                analyzing || prediction
+                  ? "repeat(2, minmax(0, 1fr))"
+                  : "minmax(0, 1fr)",
+            },
             gap: 2,
             alignItems: "stretch",
           }}
@@ -300,35 +325,42 @@ const XrayUpload = () => {
                 ? intl.formatMessage({ id: "analyzing" })
                 : intl.formatMessage({ id: "run_ai_analysis" })}
             </Button>
+            {!prediction && error && (
+              <Alert severity="error" onClose={() => setError(null)}>
+                {error}
+              </Alert>
+            )}
           </Paper>
 
-          <Paper
-            sx={{
-              p: 2,
-              display: "flex",
-              flexDirection: "column",
-              height: "100%",
-              minWidth: 0,
-            }}
-          >
-            <Typography
-              variant="subtitle1"
-              sx={{ mb: 2, color: "var(--color-navy)" }}
+          {(analyzing || prediction) && (
+            <Paper
+              sx={{
+                p: 2,
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
+                minWidth: 0,
+              }}
             >
-              {intl.formatMessage({ id: "ai_prediction" })}
-            </Typography>
-            <Box sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-              <PredictionPanel
-                prediction={prediction}
-                loading={analyzing}
-                loadingMessageId={phaseMessageId}
-                loadingHintId={
-                  showFirstRunHint ? "analyze_first_run_hint" : undefined
-                }
-                elapsedSeconds={elapsedSeconds}
-              />
-            </Box>
-          </Paper>
+              <Typography
+                variant="subtitle1"
+                sx={{ mb: 2, color: "var(--color-navy)" }}
+              >
+                {intl.formatMessage({ id: "ai_prediction" })}
+              </Typography>
+              <Box sx={{ flex: 1, minHeight: 0 }}>
+                <PredictionPanel
+                  prediction={prediction}
+                  loading={analyzing}
+                  loadingMessageId={phaseMessageId}
+                  loadingHintId={
+                    showFirstRunHint ? "analyze_first_run_hint" : undefined
+                  }
+                  elapsedSeconds={elapsedSeconds}
+                />
+              </Box>
+            </Paper>
+          )}
         </Box>
 
         {prediction && displayImageUrl && (
@@ -377,6 +409,12 @@ const XrayUpload = () => {
             </IconButton>
           </Tooltip>
         </Paper>
+
+        {prediction && error && (
+          <Alert severity="error" onClose={() => setError(null)}>
+            {error}
+          </Alert>
+        )}
 
         {prediction && (
           <Button

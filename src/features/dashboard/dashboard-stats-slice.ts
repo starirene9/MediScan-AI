@@ -19,6 +19,7 @@ export interface FindingDistribution {
 interface DashboardStatsState {
   stats: DashboardStats;
   findingDistribution: FindingDistribution[];
+  requestId?: string;
   loading: boolean;
   error: string | null;
 }
@@ -56,18 +57,23 @@ export const dashboardStatsSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchDashboardStats.pending, (state) => {
+      .addCase(fetchDashboardStats.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchDashboardStats.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
         state.stats = action.payload.stats;
         state.findingDistribution = action.payload.findingDistribution;
       })
       .addCase(fetchDashboardStats.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.loading = false;
-        state.error = action.error.message || "Failed to fetch dashboard stats";
+        state.error = action.error.message === "read_timeout" ? "read_timeout" : "read_failed";
       });
   },
 });
