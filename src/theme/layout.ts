@@ -1,6 +1,6 @@
-/** Shared app chrome dimensions (header h-20, footer h-12, nav w-44 / w-22). */
+/** Shared app chrome dimensions (header h-16, footer h-12, nav w-44 / w-22). */
 export const LAYOUT = {
-  headerHeight: "5rem",
+  headerHeight: "4rem",
   footerHeight: "3rem",
   footerHeightPx: 48,
   /** Matches Tailwind `w-44` / `ml-44` when the side nav is expanded. */

@@ -19,7 +19,7 @@ const Main = () => {
 
   return (
     <main
-      className={`min-w-0 overflow-y-auto transition-[margin-left] duration-300 mt-20 p-3 flex-1 h-[calc(100vh-128px)] ${isOpen ? "ml-44" : "ml-22"}`}
+      className={`min-w-0 overflow-y-auto transition-[margin-left] duration-300 mt-16 p-3 flex-1 h-[calc(100vh-112px)] ${isOpen ? "ml-44" : "ml-22"}`}
       style={{
         backgroundColor: "var(--color-surface)",
         // Keep a gutter below the fixed header even when the viewer scrolls.

@@ -143,6 +143,14 @@ const StudyDetailCard = ({
             {intl.formatMessage({ id: "clinical_review_open_detail_hint" })}
           </Typography>
         </Box>
+        <Box>
+          <Typography variant="caption" color="text.secondary" display="block">
+            {intl.formatMessage({ id: "radiologist_notes" })}
+          </Typography>
+          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {study.notes?.trim() || "—"}
+          </Typography>
+        </Box>
       </Stack>
 
       <Stack spacing={1} sx={{ flexShrink: 0 }}>

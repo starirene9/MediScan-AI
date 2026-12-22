@@ -1,3 +1,4 @@
+import ShieldOutlined from "@mui/icons-material/ShieldOutlined";
 import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
 import { uploadName } from "../../utils/uploadPolicy";
 import { useRef, useState } from "react";
@@ -122,6 +123,22 @@ const ImageUploadZone = ({
         </Typography>
       )}
       <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 1,
+          p: 1.25,
+          mb: 1.5,
+          borderRadius: 1,
+          bgcolor: "action.hover",
+        }}
+      >
+        <ShieldOutlined color="secondary" fontSize="small" />
+        <Typography variant="body2">
+          {intl.formatMessage({ id: "upload_privacy" })}
+        </Typography>
+      </Box>
+      <Box
         role="button"
         aria-label={intl.formatMessage({
           id: checking ? "validating" : "upload_hint",
@@ -203,15 +220,34 @@ const ImageUploadZone = ({
           }}
         />
       </Box>
-      <Typography variant="caption" sx={{ mt: 1 }} color="text.secondary">
-        JPEG · PNG · GIF · WebP · DICOM (DX/CR AP/PA) · 32 MiB · 4096 px/side ·
-        12 MP ·{" "}
-        {ko
-          ? "비식별·합성 영상만 사용하세요. 선택 즉시 미리보기 서버로 전송됩니다."
-          : es
-            ? "Solo imágenes anónimas o sintéticas. Se envían al seleccionar."
-            : "Use synthetic or de-identified images only. Selecting a file sends it to the server for validation and preview. Single frames only."}
-      </Typography>
+      <Box
+        display="flex"
+        gap={0.75}
+        alignItems="center"
+        flexWrap="wrap"
+        mt={1.5}
+      >
+        {["DICOM (DX/CR · AP/PA)", "JPEG", "PNG", "WebP", "GIF"].map(
+          (format) => (
+            <Typography
+              key={format}
+              variant="caption"
+              sx={{
+                px: 1,
+                py: 0.25,
+                borderRadius: 0.6,
+                fontWeight: 600,
+                bgcolor: "action.hover",
+              }}
+            >
+              {format}
+            </Typography>
+          ),
+        )}
+        <Typography variant="body2" color="text.secondary">
+          {intl.formatMessage({ id: "upload_limits" })}
+        </Typography>
+      </Box>
       {error && (
         <Typography role="alert" color="error">
           {error}

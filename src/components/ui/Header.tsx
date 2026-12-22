@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Avatar from "@mui/material/Avatar";
 import Menu from "@mui/material/Menu";
@@ -6,12 +6,11 @@ import MenuItem from "@mui/material/MenuItem";
 import { IconButton } from "@mui/material";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import { AuthProps } from "../../App";
-import userImage from "../../assets/user.png";
-import DigitalClock from "../shared/DigitalClock";
+import Language from "@mui/icons-material/Language";
 import BrandLogo from "../shared/BrandLogo";
-import VariantButtonGroup from "../shared/ButtonGroup";
+
 import ColorModeToggle from "../shared/ColorModeToggle";
-import { languageButtons, languageCodes } from "../../utils";
+import { languageCodes } from "../../utils";
 import { useIntl } from "react-intl";
 
 interface HeaderProps extends AuthProps {
@@ -23,20 +22,15 @@ const Header: React.FC<HeaderProps> = ({ setIsAuthenticatedLS, setLocale }) => {
   const open = Boolean(anchorEl);
   const [storedUserName] = useLocalStorage("username", "Guest");
   const intl = useIntl();
-  const [language, setLanguage] = useState(intl.locale);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    setLanguage(intl.locale);
-  }, [intl.locale]);
-
-  const buttonStyles = languageCodes.map((code) => ({
-    backgroundColor:
-      language === code ? "#2563eb" : "var(--color-light-silver)",
-    color: language === code ? "#fff" : "var(--color-navy)",
-    "&:hover": { backgroundColor: "#1d4ed8", color: "#fff" },
-  }));
-
+  const initials =
+    storedUserName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word: string) => word[0])
+      .join("")
+      .toUpperCase() || "?";
   const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -52,66 +46,61 @@ const Header: React.FC<HeaderProps> = ({ setIsAuthenticatedLS, setLocale }) => {
   };
 
   const handleLanguageChange = (lang: string) => {
-    setLanguage(lang);
     setLocale(lang);
     localStorage.setItem("locale", lang);
   };
 
-  const onClickHandlers = languageCodes.map(
-    (code) => () => handleLanguageChange(code),
-  );
-
   return (
     <header
-      className="p-4 text-white fixed w-full top-0 h-20 flex items-center justify-between px-6"
+      className="text-white fixed w-full top-0 h-16 flex items-center justify-between px-6"
       style={{ backgroundColor: "var(--color-shell)" }}
     >
       <div className="flex items-center gap-6">
-        <BrandLogo size={44} nameVariant="h5" />
-        <div className="hidden xl:block">
-          <DigitalClock />
-        </div>
+        <BrandLogo size={36} nameVariant="h6" />
       </div>
-      <div className="flex items-center gap-8">
-        <select
-          className="sm:hidden rounded-lg border border-white/40 px-2 h-11 text-base"
-          aria-label={intl.formatMessage({ id: "language" })}
-          value={language}
-          onChange={(event) => handleLanguageChange(event.target.value)}
-        >
-          {languageCodes.map((code, i) => (
-            <option key={code} value={code} className="bg-white text-black">
-              {languageButtons[i]}
-            </option>
-          ))}
-        </select>
-        <div className="hidden sm:block">
-          <VariantButtonGroup
-            buttonStyles={buttonStyles}
-            buttons={languageButtons}
-            onClickHandlers={onClickHandlers}
-            variant="text"
-            size="small"
+      <div className="flex items-center gap-3">
+        <label className="flex items-center gap-1">
+          <Language
+            sx={{ display: { xs: "none", sm: "block" }, fontSize: 19 }}
           />
-        </div>
+          <select
+            className="rounded-lg px-1 h-11 text-sm font-semibold"
+            aria-label={intl.formatMessage({ id: "language" })}
+            value={intl.locale}
+            onChange={(e) => handleLanguageChange(e.target.value)}
+          >
+            {languageCodes.map((code) => (
+              <option className="bg-white text-black" key={code} value={code}>
+                {code === "ko"
+                  ? "한국어"
+                  : code === "es"
+                    ? "Español"
+                    : "English"}
+              </option>
+            ))}
+          </select>
+        </label>
         <ColorModeToggle locale={intl.locale} iconColor="var(--color-white)" />
-        <IconButton onClick={handleOpenMenu}>
-          <Avatar
-            alt={storedUserName}
-            src={userImage}
-            sx={{
-              width: { xs: 32, sm: 48 },
-              height: { xs: 32, sm: 48 },
-              border: "1px solid gray",
-            }}
-          />
-        </IconButton>
-        <Menu
-          anchorEl={anchorEl}
-          open={open}
-          onClose={handleCloseMenu}
-          onMouseLeave={handleCloseMenu}
+        <IconButton
+          onClick={handleOpenMenu}
+          aria-label={storedUserName}
+          aria-haspopup="menu"
+          aria-expanded={open}
         >
+          <Avatar
+            sx={{
+              width: 32,
+              height: 32,
+              fontSize: 14,
+              fontWeight: 700,
+              bgcolor: "#99f6e4",
+              color: "#134e4a",
+            }}
+          >
+            {initials}
+          </Avatar>
+        </IconButton>
+        <Menu anchorEl={anchorEl} open={open} onClose={handleCloseMenu}>
           <MenuItem sx={{ pointerEvents: "none" }}>
             {intl.formatMessage({ id: "welcome" }, { name: storedUserName })}
           </MenuItem>

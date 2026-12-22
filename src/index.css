@@ -68,7 +68,7 @@ html {
   .ms-workspace > header > div {
     gap: 4px;
   }
-  .ms-workspace header h5 {
+  .ms-workspace header h6 {
     font-size: 18px;
     white-space: nowrap;
   }
@@ -201,7 +201,7 @@ html {
   }
 }
 @media (max-width: 374px) {
-  .ms-workspace header h5 {
+  .ms-workspace header h6 {
     display: none;
   }
 }
@@ -228,8 +228,8 @@ html {
 }
 @media (min-width: 900px) {
   .ms-studies :is(td, th) {
-    padding-inline: 8px;
-    overflow-wrap: anywhere;
+    padding-inline: 10px;
+    overflow-wrap: normal; vertical-align: middle;
   }
 }
 @media (max-width: 1199.95px) {

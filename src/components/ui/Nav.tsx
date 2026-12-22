@@ -38,7 +38,7 @@ const Nav = () => {
 
   return (
     <nav
-      className={`text-white fixed left-0 top-20 h-[calc(100vh-5rem)] p-6 flex flex-col space-y-4 transition-all duration-300 z-50 ${
+      className={`text-white fixed left-0 top-16 h-[calc(100vh-4rem)] p-6 flex flex-col space-y-4 transition-all duration-300 z-50 ${
         isOpen ? "w-44" : "w-22"
       }`}
       style={{ backgroundColor: "var(--color-nav)" }}

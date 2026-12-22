@@ -3,7 +3,9 @@ import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import { useIntl } from "react-intl";
 
+import { Link } from "react-router-dom";
 interface StatCardProps {
+  to: string;
   icon: React.ReactNode;
   labelId: string;
   value: string | number;
@@ -13,6 +15,7 @@ interface StatCardProps {
 
 export default function StatCard({
   icon,
+  to,
   labelId,
   value,
   color,
@@ -21,7 +24,17 @@ export default function StatCard({
   const intl = useIntl();
 
   return (
-    <Card elevation={2} sx={{ height: "100%" }}>
+    <Card
+      component={Link}
+      to={to}
+      elevation={2}
+      sx={{
+        display: "block",
+        textDecoration: "none",
+        height: "100%",
+        "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
+      }}
+    >
       <CardContent
         sx={{
           textAlign: "left",

@@ -8,7 +8,9 @@ MediScan AI puts a model’s findings and a reviewer’s decision side by side. 
 
 **Try the demo** with `admin` / `admin123`. Use the sample worklist or a public, de-identified image. Never upload personal medical records. This prototype is for demonstration only.
 
-![Study detail with Grad-CAM overlay and NIH-14 findings](docs/screenshots/study-detail.png)
+![Dark-mode study detail with the original DICOM phantom and Grad-CAM overlay side by side](docs/screenshots/study-detail.jpg)
+
+*The viewer shows a synthetic DICOM phantom. The scores and overlay illustrate the interface and have no clinical meaning.*
 
 | NIH test images | Finding labels | Mean AUROC |
 | :---: | :---: | :---: |
@@ -28,8 +30,13 @@ MediScan AI puts a model’s findings and a reviewer’s decision side by side. 
 | --- | --- | --- |
 | 1 · Clinical review | [Review drafts](src/components/shared/reviewDraft.ts) exclude the predicted label from override choices and isolate unsaved notes. | Start an override, type a note, cancel and accept. Only the previously saved note should remain. |
 | 2 · DICOM viewer | [DICOM decoding](backend/app/services/dicom_service.py) preserves pixel samples for interactive windowing. The viewer supports zoom, inversion, reset and Grad-CAM opacity. | Analyze a supported file, adjust Width and Level, then save and reopen the study from the worklist. Display adjustments leave model scores unchanged. |
-| 2.5 · Loading performance | The workspace, routes and chat Markdown renderer load on demand. The main production JS chunk went from about 1.28 MB to 489 kB (160 kB gzip) in local builds. | Run `npm run build` and inspect the index chunk. Other chunks load separately, so this measures entry size only. |
+| 2.5 · Loading performance | The workspace, routes and chat Markdown renderer load on demand. The main production JS chunk went from about 1.28 MB to 493 kB (161 kB gzip) in local builds. | Run `npm run build` and inspect the index chunk. Other chunks load separately, so this measures entry size only. |
 | 2.6 · Upload validation | [Server-side validation](backend/app/services/raster_service.py) checks decoded images, handles EXIF rotation and scales 16-bit grayscale PNGs. Replacing an image clears prior results and notes. | Choose **Same patient** to retain the name once. Try an animated GIF, then a valid PNG. A rejected replacement clears the prior name and disables analysis until a valid preview loads. |
+| 2.7 · Responsive workspace | The header groups language and theme controls. Study metadata, image controls and prediction details adapt to the available width. The upload area shows the privacy notice, formats and size limits before selection. | Switch themes, compare the original and overlay side by side, then narrow the window and open a study from the mobile worklist. |
+| Dashboard and worklist | Select a 7-, 30- or 90-day trend window. The distribution chart shows the total. Summary cards link to the worklist, where [filters](src/pages/studies/worklistFilters.ts) combine search, review status and upload date. | Select **Pending Review**, compare the count, then narrow the date range. Open a row to see notes or use its menu for edit and delete actions. |
+| Read reliability | [API reads](src/services/apiClient.ts) have a five-second deadline per attempt. Network failures, timeouts and HTTP 408, 500, 502, 503 or 504 trigger one retry after 350 ms. The dashboard and worklist show a localized **Retry** action on failure. | With the frontend running separately, stop the API and reload the dashboard. Restart the API and select **Retry**. [Tests](src/services/read.test.ts) also cover stale responses and recovery. |
+
+The two attempts take about 10.35 seconds if both time out. Browser scheduling can add delay. Automatic retries exclude writes, uploads, AI analysis and chat. A late response from an earlier list or dashboard request cannot overwrite a newer request's result.
 
 ### Supported inputs and privacy
 
@@ -42,9 +49,15 @@ These changes can be tested locally. The public demo may run an earlier revision
 
 ## Screenshots
 
-| Dashboard | Worklist with clinical review |
-|--|--|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Worklist](docs/screenshots/worklist.png) |
+Captured locally with seeded examples and a synthetic phantom. Select a screenshot to inspect it at full size.
+
+| Dashboard and recent studies | Worklist and review details |
+| --- | --- |
+| [![Dashboard with five metrics, trends and finding distribution](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg) | [![Worklist with filters and a selected study](docs/screenshots/worklist.jpg)](docs/screenshots/worklist.jpg) |
+
+| X-ray upload | Mobile worklist |
+| --- | :---: |
+| [![Upload steps, privacy notice and supported formats](docs/screenshots/upload.jpg)](docs/screenshots/upload.jpg) | <a href="docs/screenshots/mobile-worklist.jpg"><img src="docs/screenshots/mobile-worklist.jpg" width="180" alt="Mobile study cards with filters and review status"></a> |
 
 ## Architecture
 

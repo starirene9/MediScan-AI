@@ -1,3 +1,4 @@
+import LoadError from "../../components/shared/LoadError";
 import { Link } from "react-router-dom";
 import {
   FolderOutlined,
@@ -58,11 +59,11 @@ const Dashboard = () => {
       </Typography>
 
       {error && (
-        <Typography color="error" variant="body2" sx={{ flexShrink: 0 }}>
-          {error}
-        </Typography>
+        <LoadError
+          error={error}
+          retry={() => dispatch(fetchDashboardStats())}
+        />
       )}
-
       <Box
         sx={{
           display: "grid",
@@ -83,12 +84,14 @@ const Dashboard = () => {
               <>
                 <StatCard
                   icon={<FolderOutlined fontSize="small" />}
+                  to="/studies"
                   labelId="stat_total_studies"
                   value={stats.totalStudies}
                   compact
                 />
                 <StatCard
                   icon={<HourglassEmpty fontSize="small" />}
+                  to="/studies?status=pending"
                   labelId="stat_pending_review"
                   value={stats.pendingReview}
                   color="#D97706"
@@ -96,6 +99,7 @@ const Dashboard = () => {
                 />
                 <StatCard
                   icon={<Insights fontSize="small" />}
+                  to="/studies?status=abnormal"
                   labelId="stat_abnormal"
                   value={stats.abnormalCount}
                   color="#e45367"
@@ -103,6 +107,7 @@ const Dashboard = () => {
                 />
                 <StatCard
                   icon={<FactCheckOutlined fontSize="small" />}
+                  to="/studies?status=overridden"
                   labelId="stat_override_rate"
                   value={`${Math.round((stats.overrideRate ?? 0) * 100)}%`}
                   color="var(--color-azure)"
@@ -110,6 +115,7 @@ const Dashboard = () => {
                 />
                 <StatCard
                   icon={<Timeline fontSize="small" />}
+                  to="/studies?sort=score"
                   labelId="stat_avg_confidence"
                   value={`${Math.round(stats.avgConfidence * 100)}%`}
                   compact
@@ -123,27 +129,32 @@ const Dashboard = () => {
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
           gap: 1.5,
-          flex: "1 0 auto",
-          minHeight: 340,
+          flex: "0 0 auto",
+          minHeight: 280,
         }}
       >
         <Box
           sx={{
             flex: { xs: "1 0 310px", md: "1 1 58%" },
             minWidth: 0,
-            minHeight: 310,
+            minHeight: 280,
           }}
         >
           <StudyTrendChart />
         </Box>
         <Box
           sx={{
+            display: error ? "none" : "block",
             flex: { xs: "1 0 340px", md: "1 1 38%" },
             minWidth: 0,
-            minHeight: 310,
+            minHeight: 280,
           }}
         >
-          <FindingDistribution />
+          {loading ? (
+            <Skeleton variant="rounded" height={280} />
+          ) : (
+            !error && <FindingDistribution />
+          )}
         </Box>
       </Box>
       <Paper sx={{ p: 1.5 }}>
@@ -158,7 +169,10 @@ const Dashboard = () => {
         {records.loading ? (
           <Skeleton height={64} />
         ) : records.error ? (
-          <Typography role="alert">{records.error}</Typography>
+          <LoadError
+            error={records.error}
+            retry={() => dispatch(fetchStudiesData())}
+          />
         ) : recent.length === 0 ? (
           <Typography>{msg("no_studies_found")}</Typography>
         ) : (
