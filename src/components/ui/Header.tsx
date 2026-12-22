@@ -78,7 +78,7 @@ const Header: React.FC<HeaderProps> = ({ setIsAuthenticatedLS, setLocale }) => {
           variant="text"
           size="small"
         />
-        <ColorModeToggle iconColor="var(--color-white)" />
+        <ColorModeToggle locale={intl.locale} iconColor="var(--color-white)" />
         <IconButton onClick={handleOpenMenu} onMouseEnter={handleOpenMenu}>
           <Avatar
             alt={storedUserName}

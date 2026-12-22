@@ -15,9 +15,9 @@ import { AuthProps } from "../../App";
 import BrandLogo from "../../components/shared/BrandLogo";
 import ColorModeToggle from "../../components/shared/ColorModeToggle";
 import { APP_NAME } from "../../config/features";
-import { useIntl } from "react-intl";
+import { messages } from "../../locales/messages";
 
-const Login: React.FC<AuthProps> = ({ setIsAuthenticatedLS, setLocale }) => {
+const Login: React.FC<AuthProps & { locale: string }> = ({ setIsAuthenticatedLS, setLocale, locale }) => {
   const [credentials, setCredentials] = useState({
     username: "",
     password: "",
@@ -25,7 +25,7 @@ const Login: React.FC<AuthProps> = ({ setIsAuthenticatedLS, setLocale }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [, setStoredUserName] = useLocalStorage("username", "");
   const navigate = useNavigate();
-  const intl = useIntl();
+  const strings = messages[locale] || messages.en;
 
   const adminAccount = {
     username: import.meta.env.VITE_ADMIN_USERNAME,
@@ -74,7 +74,7 @@ const Login: React.FC<AuthProps> = ({ setIsAuthenticatedLS, setLocale }) => {
       }}
     >
       <Box sx={{ position: "absolute", top: 16, right: 16 }}>
-        <ColorModeToggle />
+        <ColorModeToggle locale={locale} />
       </Box>
 
       <Paper
@@ -107,7 +107,7 @@ const Login: React.FC<AuthProps> = ({ setIsAuthenticatedLS, setLocale }) => {
           </Typography>
         </Box>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          {intl.formatMessage({ id: "login_subtitle" })}
+          {strings.login_subtitle}
         </Typography>
         <form onSubmit={handleSubmit}>
           <TextField

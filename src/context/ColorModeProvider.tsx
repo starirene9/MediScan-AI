@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   type ReactNode,
@@ -16,14 +14,7 @@ import {
 } from "../theme/colorMode";
 import { createAppTheme } from "../theme/muiTheme";
 import { getActivePalette } from "../theme/palettes";
-
-interface ColorModeContextValue {
-  mode: ColorMode;
-  toggleColorMode: () => void;
-  setColorMode: (mode: ColorMode) => void;
-}
-
-const ColorModeContext = createContext<ColorModeContextValue | null>(null);
+import { ColorModeContext } from "./ColorModeContext";
 
 export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
   const [mode, setMode] = useLocalStorage<ColorMode>(
@@ -64,12 +55,4 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
       </ThemeProvider>
     </ColorModeContext.Provider>
   );
-};
-
-export const useColorMode = () => {
-  const ctx = useContext(ColorModeContext);
-  if (!ctx) {
-    throw new Error("useColorMode must be used within ColorModeProvider");
-  }
-  return ctx;
 };

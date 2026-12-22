@@ -1,12 +1,16 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { useIntl } from "react-intl";
 import { useNav } from "../../context/NavContext";
-import Dashboard from "../../pages/dashboard/Dashboard";
-import StudiesWorklist from "../../pages/studies/StudiesWorklist";
-import StudyDetail from "../../pages/studies/StudyDetail";
-import XrayUpload from "../../pages/upload/XrayUpload";
-import PageNotFound from "./PageNotFound";
+
+const Dashboard = lazy(() => import("../../pages/dashboard/Dashboard"));
+const StudiesWorklist = lazy(() => import("../../pages/studies/StudiesWorklist"));
+const StudyDetail = lazy(() => import("../../pages/studies/StudyDetail"));
+const XrayUpload = lazy(() => import("../../pages/upload/XrayUpload"));
+const PageNotFound = lazy(() => import("./PageNotFound"));
 
 const Main = () => {
+  const intl = useIntl();
   const { isOpen } = useNav();
   const { pathname } = useLocation();
   const isFullHeightPage = pathname === "/" || pathname === "/studies";
@@ -19,13 +23,21 @@ const Main = () => {
       style={{ backgroundColor: "var(--color-surface)" }}
     >
       <div className={isFullHeightPage ? "h-full min-h-0" : undefined}>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/studies" element={<StudiesWorklist />} />
-          <Route path="/studies/:id" element={<StudyDetail />} />
-          <Route path="/upload" element={<XrayUpload />} />
-          <Route path="*" element={<PageNotFound />} />
-        </Routes>
+        <Suspense
+          fallback={
+            <div role="status" aria-live="polite">
+              {intl.formatMessage({ id: "loading" })}
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/studies" element={<StudiesWorklist />} />
+            <Route path="/studies/:id" element={<StudyDetail />} />
+            <Route path="/upload" element={<XrayUpload />} />
+            <Route path="*" element={<PageNotFound />} />
+          </Routes>
+        </Suspense>
       </div>
     </main>
   );
