@@ -1,3 +1,4 @@
+import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   PieChart,
   Pie,
@@ -65,9 +66,10 @@ const renderSliceLabel =
 const FindingDistribution = () => {
   const intl = useIntl();
   const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down("lg"));
   const labelFill = theme.palette.text.secondary;
   const { findingDistribution, error } = useSelector(
-    (state: RootState) => state.dashboardStats
+    (state: RootState) => state.dashboardStats,
   );
 
   if (error) {
@@ -88,6 +90,8 @@ const FindingDistribution = () => {
       }),
     }));
 
+  const total = data.reduce((sum, item) => sum + item.count, 0);
+
   return (
     <Paper
       sx={{
@@ -107,19 +111,29 @@ const FindingDistribution = () => {
       </Typography>
       <Box sx={{ flex: 1, minHeight: 240, width: "100%", overflow: "visible" }}>
         <ResponsiveContainer width="100%" height="100%">
-          <PieChart margin={{ top: 22, right: 64, bottom: 18, left: 64 }}>
+          <PieChart
+            margin={
+              compact
+                ? { top: 4, bottom: 4, left: 4, right: 4 }
+                : { top: 22, right: 64, bottom: 18, left: 64 }
+            }
+          >
             <Pie
               data={data}
               cx="50%"
-              cy="40%"
+              cy={compact ? "50%" : "40%"}
               innerRadius="30%"
-              outerRadius="42%"
+              outerRadius={compact ? "84%" : "42%"}
               dataKey="count"
-              label={renderSliceLabel(labelFill)}
-              labelLine={{
-                stroke: theme.palette.text.disabled,
-                strokeWidth: 1,
-              }}
+              label={compact ? false : renderSliceLabel(labelFill)}
+              labelLine={
+                compact
+                  ? false
+                  : {
+                      stroke: theme.palette.text.disabled,
+                      strokeWidth: 1,
+                    }
+              }
             >
               {data.map((entry) => (
                 <Cell key={entry.label} fill={getFindingColor(entry.label)} />
@@ -138,6 +152,16 @@ const FindingDistribution = () => {
             />
             <Legend
               verticalAlign="bottom"
+              formatter={(name) => {
+                const item = data.find((entry) => entry.name === name);
+                return (
+                  <span style={{ color: theme.palette.text.primary }}>
+                    {compact && item && total
+                      ? `${name} ${Math.round((item.count * 100) / total)}%`
+                      : name}
+                  </span>
+                );
+              }}
               iconSize={12}
               wrapperStyle={{
                 fontSize: 12,

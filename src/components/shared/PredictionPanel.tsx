@@ -1,7 +1,19 @@
-import { Alert, Box, LinearProgress, Stack, Typography, Chip } from "@mui/material";
+import { useState } from "react";
+import InfoOutlined from "@mui/icons-material/InfoOutlined";
+import {
+  Tooltip,
+  IconButton,
+  Button,
+  Skeleton,
+  Alert,
+  Box,
+  LinearProgress,
+  Stack,
+  Typography,
+  Chip,
+} from "@mui/material";
 import { useIntl } from "react-intl";
 import { PathologyFinding, Prediction } from "../../types/study";
-import ConfidenceChip from "./ConfidenceChip";
 
 interface PredictionPanelProps {
   prediction: Prediction | null;
@@ -24,7 +36,14 @@ const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
 
   return (
     <Box sx={{ mb: 1.25 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5, gap: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          mb: 0.5,
+          gap: 1,
+        }}
+      >
         <Typography
           variant="body2"
           fontWeight={finding.positive ? 700 : 400}
@@ -32,8 +51,12 @@ const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
         >
           {name}
           {finding.positive ? (
-            <Chip component="span"
-              label={intl.formatMessage({ id: "finding_positive", defaultMessage: "positive" })}
+            <Chip
+              component="span"
+              label={intl.formatMessage({
+                id: "finding_positive",
+                defaultMessage: "positive",
+              })}
               size="small"
               color="error"
               sx={{ ml: 1, height: 20, fontSize: 11 }}
@@ -50,10 +73,11 @@ const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
         </Typography>
       </Box>
       <LinearProgress
+        aria-label={name}
         variant="determinate"
         value={percent}
-        color={finding.positive ? "error" : "inherit"}
-        sx={{ height: 8, borderRadius: 4, opacity: finding.positive ? 1 : 0.4 }}
+        color={finding.positive ? "warning" : "primary"}
+        sx={{ height: 6, borderRadius: 4, opacity: finding.positive ? 1 : 0.4 }}
       />
     </Box>
   );
@@ -68,10 +92,14 @@ const PredictionPanel = ({
 }: PredictionPanelProps) => {
   const intl = useIntl();
 
+  const [expanded, setExpanded] = useState(false);
   if (loading) {
     return (
-      <Stack spacing={1.5}>
-        <LinearProgress />
+      <Stack role="status" spacing={1.5}>
+        <LinearProgress aria-label={intl.formatMessage({ id: "analyzing" })} />
+        <Skeleton variant="rounded" height={78} />
+        <Skeleton />
+        <Skeleton width="80%" />
         <Typography variant="body2" fontWeight={600} color="text.primary">
           {intl.formatMessage({ id: loadingMessageId })}
         </Typography>
@@ -87,7 +115,7 @@ const PredictionPanel = ({
           <Typography variant="caption" color="text.secondary">
             {intl.formatMessage(
               { id: "analyze_elapsed" },
-              { seconds: elapsedSeconds }
+              { seconds: elapsedSeconds },
             )}
           </Typography>
         ) : null}
@@ -104,7 +132,10 @@ const PredictionPanel = ({
   }
 
   const findings = [...(prediction.findings ?? [])].sort(
-    (a, b) => b.score - a.score
+    (a, b) => b.score - a.score,
+  );
+  const preview = findings.filter(
+    (item, i) => i < 3 || item.positive || item.name === prediction.label,
   );
   const positiveCount = findings.filter((f) => f.positive).length;
 
@@ -120,17 +151,59 @@ const PredictionPanel = ({
         </Typography>
       </Alert>
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, flexWrap: "wrap" }}>
-        <Typography variant="body1">
-          {intl.formatMessage({ id: "primary_finding" })}:
+      <Box
+        sx={{
+          p: 2,
+          bgcolor: "action.hover",
+          borderRadius: 1.5,
+          mb: 2,
+          borderLeft: "4px solid #0d9488",
+        }}
+      >
+        <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+          <Typography variant="overline">
+            {intl.formatMessage({ id: "primary_finding" })}
+          </Typography>
+          <Tooltip
+            title={intl.formatMessage({ id: "score_info" })}
+            enterTouchDelay={0}
+          >
+            <IconButton
+              size="small"
+              aria-label={intl.formatMessage({ id: "score_info" })}
+            >
+              <InfoOutlined fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        </Box>
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          gap={1}
+          flexWrap="wrap"
+        >
+          <Typography variant="h6" sx={{ overflowWrap: "anywhere" }}>
+            {prediction.label.replace(/_/g, " ")}
+          </Typography>
+          <Typography variant="h6">
+            {(prediction.confidence * 100).toFixed(1)}%
+          </Typography>
+        </Box>
+        <LinearProgress
+          aria-label={intl.formatMessage({ id: "primary_finding" })}
+          variant="determinate"
+          value={prediction.confidence * 100}
+          sx={{ my: 1, height: 7, borderRadius: 2 }}
+        />
+        <Typography variant="caption" color="text.secondary">
+          {intl.formatMessage({ id: "model_scores" })}
+          {findings.length === 14 && " · DenseNet-121 · NIH-14"}
         </Typography>
-        <ConfidenceChip label={prediction.label} confidence={prediction.confidence} />
       </Box>
-
       <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
         {intl.formatMessage(
           { id: "nih14_scores_title" },
-          { positive: positiveCount, total: findings.length || 14 }
+          { positive: positiveCount, total: findings.length || 14 },
         )}
       </Typography>
 
@@ -140,9 +213,20 @@ const PredictionPanel = ({
         </Typography>
       ) : (
         <Stack spacing={0}>
-          {findings.map((finding) => (
+          {(expanded ? findings : preview).map((finding) => (
             <FindingRow key={finding.name} finding={finding} />
           ))}
+          {preview.length < findings.length && (
+            <Button
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {intl.formatMessage(
+                { id: expanded ? "fewer_scores" : "more_scores" },
+                { count: findings.length },
+              )}
+            </Button>
+          )}
         </Stack>
       )}
     </Box>

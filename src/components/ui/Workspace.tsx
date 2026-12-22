@@ -18,7 +18,7 @@ export default function Workspace({
     <IntlProvider locale={locale} messages={messages[locale] || messages.en}>
       <Provider store={store}>
         <NavProvider>
-          <div className="flex flex-col min-h-screen">
+          <div className="ms-workspace flex flex-col min-h-dvh">
             <Header
               setIsAuthenticatedLS={setIsAuthenticatedLS}
               setLocale={setLocale}

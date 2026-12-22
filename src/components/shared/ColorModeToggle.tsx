@@ -19,6 +19,7 @@ const ColorModeToggle = ({ iconColor, locale }: ColorModeToggleProps) => {
       <IconButton
         onClick={toggleColorMode}
         aria-label={strings.dark_mode}
+        aria-pressed={isDark}
         sx={iconColor ? { color: iconColor } : undefined}
       >
         {isDark ? <DarkModeOutlinedIcon /> : <LightModeOutlinedIcon />}

@@ -32,9 +32,9 @@ const Header: React.FC<HeaderProps> = ({ setIsAuthenticatedLS, setLocale }) => {
 
   const buttonStyles = languageCodes.map((code) => ({
     backgroundColor:
-      language === code ? "var(--color-azure)" : "var(--color-light-silver)",
-    color: language === code ? "var(--color-white)" : "var(--color-black)",
-    "&:hover": { backgroundColor: "var(--color-azure)" },
+      language === code ? "#2563eb" : "var(--color-light-silver)",
+    color: language === code ? "#fff" : "var(--color-navy)",
+    "&:hover": { backgroundColor: "#1d4ed8", color: "#fff" },
   }));
 
   const handleOpenMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -58,7 +58,7 @@ const Header: React.FC<HeaderProps> = ({ setIsAuthenticatedLS, setLocale }) => {
   };
 
   const onClickHandlers = languageCodes.map(
-    (code) => () => handleLanguageChange(code)
+    (code) => () => handleLanguageChange(code),
   );
 
   return (
@@ -68,22 +68,42 @@ const Header: React.FC<HeaderProps> = ({ setIsAuthenticatedLS, setLocale }) => {
     >
       <div className="flex items-center gap-6">
         <BrandLogo size={44} nameVariant="h5" />
-        <DigitalClock />
+        <div className="hidden xl:block">
+          <DigitalClock />
+        </div>
       </div>
       <div className="flex items-center gap-8">
-        <VariantButtonGroup
-          buttonStyles={buttonStyles}
-          buttons={languageButtons}
-          onClickHandlers={onClickHandlers}
-          variant="text"
-          size="small"
-        />
+        <select
+          className="sm:hidden rounded-lg border border-white/40 px-2 h-11 text-base"
+          aria-label={intl.formatMessage({ id: "language" })}
+          value={language}
+          onChange={(event) => handleLanguageChange(event.target.value)}
+        >
+          {languageCodes.map((code, i) => (
+            <option key={code} value={code} className="bg-white text-black">
+              {languageButtons[i]}
+            </option>
+          ))}
+        </select>
+        <div className="hidden sm:block">
+          <VariantButtonGroup
+            buttonStyles={buttonStyles}
+            buttons={languageButtons}
+            onClickHandlers={onClickHandlers}
+            variant="text"
+            size="small"
+          />
+        </div>
         <ColorModeToggle locale={intl.locale} iconColor="var(--color-white)" />
-        <IconButton onClick={handleOpenMenu} onMouseEnter={handleOpenMenu}>
+        <IconButton onClick={handleOpenMenu}>
           <Avatar
             alt={storedUserName}
             src={userImage}
-            sx={{ width: 48, height: 48, border: "1px solid gray" }}
+            sx={{
+              width: { xs: 32, sm: 48 },
+              height: { xs: 32, sm: 48 },
+              border: "1px solid gray",
+            }}
           />
         </IconButton>
         <Menu

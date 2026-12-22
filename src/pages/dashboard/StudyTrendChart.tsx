@@ -19,7 +19,7 @@ const StudyTrendChart = () => {
   const tickFill = theme.palette.text.secondary;
   const gridStroke = theme.palette.divider;
   const { trends, error } = useSelector(
-    (state: RootState) => state.studyTrends
+    (state: RootState) => state.studyTrends,
   );
 
   if (error) {
@@ -48,7 +48,10 @@ const StudyTrendChart = () => {
       </Typography>
       <Box sx={{ flex: 1, minHeight: 0, width: "100%" }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={trends} margin={{ top: 5, right: 16, left: 0, bottom: 0 }}>
+          <LineChart
+            data={trends}
+            margin={{ top: 5, right: 16, left: 0, bottom: 0 }}
+          >
             <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
             <XAxis
               dataKey="formattedDate"
@@ -68,7 +71,15 @@ const StudyTrendChart = () => {
               }}
             />
             <Legend
-              wrapperStyle={{ fontSize: 12, color: theme.palette.text.secondary }}
+              formatter={(name) => (
+                <span style={{ color: theme.palette.text.primary }}>
+                  {name}
+                </span>
+              )}
+              wrapperStyle={{
+                fontSize: 12,
+                color: theme.palette.text.secondary,
+              }}
             />
             <Line
               type="monotone"
@@ -81,7 +92,7 @@ const StudyTrendChart = () => {
             <Line
               type="monotone"
               dataKey="abnormalCount"
-              stroke="#DC143C"
+              stroke={theme.palette.mode === "dark" ? "#fb7185" : "#be123c"}
               strokeWidth={2}
               dot={false}
               name={intl.formatMessage({ id: "abnormal_findings" })}

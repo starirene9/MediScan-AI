@@ -36,7 +36,7 @@ import useDemoMode from "../../hooks/useDemoMode";
 
 const StudiesWorklist = () => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
   const [searchTerm, setSearchTerm] = useState("");
   const [editOpen, setEditOpen] = useState(false);
   const [deleteStudyId, setDeleteStudyId] = useState<string | null>(null);
@@ -146,7 +146,7 @@ const StudiesWorklist = () => {
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        minHeight: 0,
+        minHeight: 490,
         minWidth: 0,
         maxWidth: "100%",
         overflow: "hidden",
@@ -156,7 +156,6 @@ const StudiesWorklist = () => {
       <Box
         sx={{
           flex: "0 0 auto",
-          maxHeight: "15%",
           minHeight: 0,
           flexShrink: 0,
           display: "flex",
@@ -165,9 +164,9 @@ const StudiesWorklist = () => {
         }}
       >
         <Stack
-          direction="row"
+          direction={{ xs: "column", sm: "row" }}
           spacing={1.5}
-          alignItems="center"
+          alignItems={{ xs: "stretch", sm: "center" }}
           justifyContent="space-between"
           sx={{ minHeight: 0 }}
         >
@@ -200,7 +199,7 @@ const StudiesWorklist = () => {
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
           gap: 1.5,
-          flex: "1 1 85%",
+          flex: "1 1 auto",
           minHeight: 0,
           minWidth: 0,
           overflow: "hidden",
@@ -237,7 +236,7 @@ const StudiesWorklist = () => {
               p: 2,
               display: "flex",
               flexDirection: "column",
-              overflow: "hidden",
+              overflowY: "auto",
             }}
           >
             {detailCard}
@@ -251,7 +250,7 @@ const StudiesWorklist = () => {
         onClose={() => setDrawerOpen(false)}
         PaperProps={{
           sx: {
-            maxHeight: "85vh",
+            maxHeight: "90dvh",
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
             px: 2,
@@ -300,7 +299,7 @@ const StudiesWorklist = () => {
             </Tooltip>
           </Box>
         </Box>
-        <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden" }}>{detailCard}</Box>
+        <Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>{detailCard}</Box>
       </Drawer>
 
       <StudyEditDialog

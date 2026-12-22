@@ -68,7 +68,7 @@ const StudiesTable = ({
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const intl = useIntl();
   const dispatch = useDispatch<AppDispatch>();
   const { studies, loading, selectedStudyId, error } = useSelector(
@@ -141,7 +141,7 @@ const StudiesTable = ({
         }}
       >
         <TableContainer sx={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden" }}>
-          <Table stickyHeader size="small" sx={{ tableLayout: "fixed", width: "100%" }}>
+          <Table className="ms-studies" stickyHeader size="small" sx={{ tableLayout: "fixed", width: "100%" }}>
             <TableHead>
               <TableRow>
                 <TableCell sx={{ fontWeight: "bold", width: "16%" }}>
@@ -177,6 +177,10 @@ const StudiesTable = ({
                 .map((study) => (
                   <TableRow
                     key={study.id}
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.target === event.currentTarget && event.key === "Enter") onSelectStudy(study.id);
+                    }}
                     hover
                     selected={study.id === selectedStudyId}
                     onClick={() => onSelectStudy(study.id)}
@@ -301,7 +305,7 @@ const StudiesTable = ({
             setRowsPerPage(parseInt(e.target.value, 10));
             setPage(0);
           }}
-          rowsPerPageOptions={[5, 10, 25]}
+          rowsPerPageOptions={isMobile ? [rowsPerPage] : [5, 10, 25]}
           sx={{ flexShrink: 0, overflow: "hidden" }}
         />
       </Card>

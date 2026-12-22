@@ -1,3 +1,4 @@
+import CloudUploadOutlined from "@mui/icons-material/CloudUploadOutlined";
 import { uploadName } from "../../utils/uploadPolicy";
 import { useRef, useState } from "react";
 import { Box, Typography } from "@mui/material";
@@ -65,8 +66,12 @@ const ImageUploadZone = ({
               : "Select DICOM, PNG, JPEG, static GIF or WebP.",
         );
       }
+      // Use the same bytes even if the source file changes after preview.
+      const snapshot = new File([await file.arrayBuffer()], uploadName(file), {
+        type: file.type,
+      });
       const body = new FormData();
-      body.append("file", file, uploadName(file));
+      body.append("file", snapshot);
       const endpoint = dicom ? "dicom-preview" : "image-preview";
       const response = await fetch("/api/studies/" + endpoint, {
         method: "POST",
@@ -85,7 +90,7 @@ const ImageUploadZone = ({
         reader.onerror = () => reject(new Error("Cannot read image"));
         reader.readAsDataURL(source);
       });
-      onImageChange(url, file);
+      onImageChange(url, snapshot);
     } catch (err) {
       onPreviewError();
       setError(err instanceof Error ? err.message : "Preview unavailable");
@@ -118,6 +123,10 @@ const ImageUploadZone = ({
       )}
       <Box
         role="button"
+        aria-label={intl.formatMessage({
+          id: checking ? "validating" : "upload_hint",
+        })}
+        aria-busy={checking}
         tabIndex={0}
         aria-disabled={disabled}
         onKeyDown={(e) => {
@@ -138,7 +147,12 @@ const ImageUploadZone = ({
         sx={{
           border: "2px dashed",
           borderColor: isDragging ? "primary.main" : "divider",
-          bgcolor: isDragging ? "action.hover" : "background.paper",
+          bgcolor: imageUrl
+            ? "#0b1627"
+            : isDragging
+              ? "action.selected"
+              : "background.default",
+          "&:hover": { borderColor: "primary.main" },
           ...(fillHeight ? { flex: 1, minHeight: 200 } : { height: 360 }),
           display: "flex",
           justifyContent: "center",
@@ -157,14 +171,23 @@ const ImageUploadZone = ({
             alt="X-ray"
             sx={{
               maxWidth: "100%",
-              maxHeight: "100%",
+              maxHeight: "min(48vh, 450px)",
               objectFit: "contain",
             }}
           />
         ) : (
           <Typography color="textSecondary">
+            <CloudUploadOutlined
+              sx={{
+                display: "block",
+                mx: "auto",
+                mb: 1.5,
+                color: "primary.main",
+                fontSize: 44,
+              }}
+            />
             {checking
-              ? intl.formatMessage({ id: "loading" })
+              ? intl.formatMessage({ id: "validating" })
               : intl.formatMessage({ id: "upload_hint" })}
           </Typography>
         )}

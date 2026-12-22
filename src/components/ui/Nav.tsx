@@ -47,6 +47,8 @@ const Nav = () => {
         <Tooltip key={to} title={!isOpen ? label : ""} placement="right">
           <Link
             to={to}
+            aria-current={isActive(to) ? "page" : undefined}
+            aria-label={label}
             className="py-2 px-2 rounded-md flex items-center space-x-2 transition-all duration-200"
             style={{
               backgroundColor: isActive(to)
@@ -55,7 +57,8 @@ const Nav = () => {
             }}
             onMouseEnter={(e) => {
               if (!isActive(to)) {
-                e.currentTarget.style.backgroundColor = "var(--color-nav-hover)";
+                e.currentTarget.style.backgroundColor =
+                  "var(--color-nav-hover)";
               }
             }}
             onMouseLeave={(e) => {
@@ -65,11 +68,13 @@ const Nav = () => {
             }}
           >
             {icon}
-            {isOpen && <span>{label}</span>}
+            <span className={isOpen ? "" : "lg:hidden"}>{label}</span>
           </Link>
         </Tooltip>
       ))}
       <button
+        aria-label={intl.formatMessage({ id: "nav_toggle" })}
+        aria-expanded={isOpen}
         className="mt-auto mb-4 p-2 rounded-md flex items-center justify-center"
         style={{ backgroundColor: "transparent" }}
         onMouseEnter={(e) => {
