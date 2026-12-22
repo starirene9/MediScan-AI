@@ -22,6 +22,24 @@ MediScan AI puts a model’s findings and a reviewer’s decision side by side. 
 
 [See the threshold decision](#threshold-decision) · [Inspect the evaluation data](docs/eval/nih_test_auroc.json) · [Explore API tests](backend/tests)
 
+## Recent engineering work
+
+| Phase | What changed | How to check locally |
+| --- | --- | --- |
+| 1 · Clinical review | [Review drafts](src/components/shared/reviewDraft.ts) exclude the predicted label from override choices and isolate unsaved notes. | Start an override, type a note, cancel and accept. Only the previously saved note should remain. |
+| 2 · DICOM viewer | [DICOM decoding](backend/app/services/dicom_service.py) preserves pixel samples for interactive windowing. The viewer supports zoom, inversion, reset and Grad-CAM opacity. | Analyze a supported file, adjust Width and Level, then save and reopen the study from the worklist. Display adjustments leave model scores unchanged. |
+| 2.5 · Loading performance | The workspace, routes and chat Markdown renderer load on demand. The main production JS chunk went from about 1.28 MB to 489 kB (160 kB gzip) in local builds. | Run `npm run build` and inspect the index chunk. Other chunks load separately, so this measures entry size only. |
+| 2.6 · Upload validation | [Server-side validation](backend/app/services/raster_service.py) checks decoded images, handles EXIF rotation and scales 16-bit grayscale PNGs. Replacing an image clears prior results and notes. | Choose **Same patient** to retain the name once. Try an animated GIF, then a valid PNG. A rejected replacement clears the prior name and disables analysis until a valid preview loads. |
+
+### Supported inputs and privacy
+
+- Use synthetic or de-identified data only. Selecting a file sends it to the server for preview, before analysis. The app cannot detect identifying text embedded in pixels.
+- **Limits** — one frame, up to 32 MiB, 4,096 pixels per side and 12 million pixels total. Corrupt files and images with no usable contrast are rejected.
+- **JPEG, PNG, WebP and static GIF** are normalized to grayscale PNG for analysis and storage.
+- **DICOM** requires uncompressed little-endian, monochrome DX or CR chest images with AP or PA view, linear windowing and `BurnedInAnnotation=NO`. The server saves a rendered PNG, pixel samples and display parameters. The annotation flag cannot guarantee anonymity.
+
+These changes can be tested locally. The public demo may run an earlier revision. [Upload tests](backend/tests/test_upload_validation.py) and [DICOM tests](backend/tests/test_dicom.py) check software behavior. The model evaluation below is separate.
+
 ## Screenshots
 
 | Dashboard | Worklist with clinical review |
@@ -105,7 +123,7 @@ I also fine-tuned the same DenseNet backbone on NIH as a 4-class classifier (Nor
 - **Noisy labels.** NIH labels were extracted from reports by NLP, not read by radiologists for this dataset.
 - **Patient-level failures.** Several follow-up images of the same patient were all read as Mass, so errors are not independent across studies.
 - **Grad-CAM shows attention, not lesion localization.**
-- **Not a medical device.** No DICOM support, no real authentication, CPU inference, SQLite. For demonstration only.
+- **Not a medical device.** Limited frontal chest DICOM support, demo-only authentication, CPU inference and SQLite. For demonstration only.
 
 ## Live demo
 
@@ -209,8 +227,9 @@ See [DEPLOY.md](DEPLOY.md) for Render, build-time login args, demo protection se
 
 | Branch | Purpose |
 |--------|---------|
-| `main` | Default full-stack branch (develop here) |
-| `feature/*` | Short-lived feature branches merged into `main` |
+| `main` | Integration branch. CI runs on pull requests targeting main and on pushes to main. |
+| `feature/*` | Short-lived branches for new capabilities |
+| `improve/*` | Focused changes to existing workflows, reviewed before merging |
 
 Legacy feature branches (`feature/backend`, `feature/gradcam-viewer`, etc.) are kept for history but superseded by `main`.
 
