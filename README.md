@@ -26,6 +26,10 @@ MediScan AI puts a model’s findings and a reviewer’s decision side by side. 
 
 ## Recent engineering work
 
+**Phase 2.8 · Model validation.** We retained the multi-source DenseNet-121 and its 0.5 operating points. On 2,109 adult NIH images, candidate thresholds raised mean sensitivity from 73.1% to 78.5% but lowered macro F1 from 0.202 to 0.180. The offline evaluation checks patient separation, duplicate inputs and sensitivity to image transformations. The separate four-class training script now selects checkpoints on validation patients and reserves the official test set for an explicit final run.
+
+[Read the evaluation](docs/eval/phase28/README.md) · [Compare adult results](docs/eval/phase28/adult/adult.csv) · [Inspect the threshold experiment](backend/scripts/compare_adult.py)
+
 | Phase | What changed | How to check locally |
 | --- | --- | --- |
 | 1 · Clinical review | [Review drafts](src/components/shared/reviewDraft.ts) exclude the predicted label from override choices and isolate unsaved notes. | Start an override, type a note, cancel and accept. Only the previously saved note should remain. |
@@ -84,8 +88,8 @@ In production a single Docker container serves the API, uploaded images, and the
 [TorchXRayVision](https://github.com/mlmed/torchxrayvision) DenseNet-121 (`densenet121-res224-all`), pretrained on several public chest X-ray datasets.
 
 - **Multi-label output** matches the clinical reality that one X-ray can show several findings, and every NIH-14 class can be explained with its own Grad-CAM.
-- **Calibrated outputs:** TorchXRayVision normalizes each pathology so that 0.5 is its validation operating point, which gives a principled default threshold.
-- **CPU-friendly:** about 25 ms per image on a laptop, so the demo runs on a free-tier container.
+- **Operating-point scaling:** TorchXRayVision normalizes each pathology so that 0.5 is its validation operating point, which gives a principled default threshold.
+- **Runtime:** CPU inference on Railway. Upload, model warm-up and Grad-CAM add latency beyond the forward pass.
 
 ### Evaluation
 
@@ -116,9 +120,15 @@ cd backend && source .venv/bin/activate
 python scripts/eval_nih_auroc.py --archive /path/to/nih-archive --out ../docs/eval/nih_test_auroc.json
 ```
 
+### External evaluation
+
+[Phase 2.8 validation report](docs/eval/phase28/README.md) compares two frozen models on NIH samples and a separate pediatric pneumonia dataset. At the current threshold the multi-source model flagged only 67 of 390 pneumonia-positive external images. The report covers population differences, limitations and sensitivity to brightness changes.
+
+[Adult comparison](docs/eval/phase28/adult/README.md) · Lowering the pneumonia threshold found 9 more positive labels at the cost of 328 more false positives on a 2,109-image NIH subset. We kept the original settings for the demo.
+
 ### Threshold decision
 
-The product is a screening worklist: a missed finding is worse than an extra one a radiologist dismisses. I first auto-tuned per-pathology thresholds (`tune_pathology_thresholds.py`) to maximize exact label-set match. That pushed some cut-offs to 0.85–0.90 (Mass, Pneumonia, Hernia), and on a hand-built 600-image test set most disease images came back as "Normal". A screening tool that hides findings fails its main job, so I went back to the calibrated 0.5 operating point for every class (`backend/models/pathology_thresholds.json`).
+The product is a screening worklist: a missed finding is worse than an extra one a radiologist dismisses. I first auto-tuned per-pathology thresholds (`tune_pathology_thresholds.py`) to maximize exact label-set match. That pushed some cut-offs to 0.85–0.90 (Mass, Pneumonia, Hernia), and on a hand-built 600-image test set most disease images came back as "Normal". A screening tool that hides findings fails its main job, so I went back to the default 0.5 operating point for every class (`backend/models/pathology_thresholds.json`).
 
 The trade-off is visible in the table: sensitivity is high for most findings, but specificity is low for Infiltration, Mass, Nodule, and Fibrosis, so a typical abnormal image shows several positive findings. The UI handles this by ranking findings by score, using the top finding as the summary label, and requiring a human review before a study is final.
 

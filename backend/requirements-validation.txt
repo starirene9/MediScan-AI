@@ -1,0 +1,2 @@
+# Optional, offline validation only. Use with requirements.txt and Python 3.13.
+pyarrow==27.0.0

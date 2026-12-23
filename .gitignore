@@ -36,3 +36,11 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 backend/models/*.pt
 backend/models/*.pt.bak
+
+# Keep offline validation inputs outside version control
+*.parquet
+*.dicom
+*.dcm
+**/validation-data/
+# Offline evaluation caches contain per-image predictions
+*.npz
