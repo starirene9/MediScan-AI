@@ -101,6 +101,7 @@ def _build_findings(
         PathologyFinding(
             name=name,
             score=round(scores.get(name, 0.0), 4),
+            threshold=thresholds.get(name, fallback),
             positive=scores.get(name, 0.0) >= thresholds.get(name, fallback),
         )
         for name in NIH14_PATHOLOGIES

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import shutil
 import time
 from collections import defaultdict, deque
@@ -35,7 +36,7 @@ class RateLimiter:
             while hits and now - hits[0] >= window_seconds:
                 hits.popleft()
             if len(hits) >= limit:
-                return max(1, int(window_seconds - (now - hits[0])))
+                return max(1, math.ceil(window_seconds - (now - hits[0])))
             hits.append(now)
             return None
 

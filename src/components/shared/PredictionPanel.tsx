@@ -28,7 +28,7 @@ const findingLabelId = (name: string) =>
 
 const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
   const intl = useIntl();
-  const percent = Math.round(finding.score * 100);
+  const percent = finding.score * 100;
   const name = intl.formatMessage({
     id: findingLabelId(finding.name),
     defaultMessage: finding.name.replace(/_/g, " "),
@@ -69,9 +69,16 @@ const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
           fontWeight={600}
           sx={{ flexShrink: 0 }}
         >
-          {percent}%
+          {intl.formatNumber(finding.score, { style: "percent", maximumFractionDigits: 2 })}
         </Typography>
       </Box>
+      {finding.threshold != null && (
+        <Typography component="div" variant="caption" color="text.secondary">
+          {intl.formatMessage({ id: "score_cutoff" }, {
+            cutoff: intl.formatNumber(finding.threshold, { style: "percent", maximumFractionDigits: 2 }),
+          })}
+        </Typography>
+      )}
       <LinearProgress
         aria-label={name}
         variant="determinate"
@@ -186,7 +193,7 @@ const PredictionPanel = ({
             {prediction.label.replace(/_/g, " ")}
           </Typography>
           <Typography variant="h6">
-            {(prediction.confidence * 100).toFixed(1)}%
+            {intl.formatNumber(prediction.confidence, { style: "percent", maximumFractionDigits: 2 })}
           </Typography>
         </Box>
         <LinearProgress
@@ -196,7 +203,7 @@ const PredictionPanel = ({
           sx={{ my: 1, height: 7, borderRadius: 2 }}
         />
         <Typography variant="caption" color="text.secondary">
-          {intl.formatMessage({ id: "model_scores" })}
+          {intl.formatMessage({ id: "score_info" })}
           {findings.length === 14 && " · DenseNet-121 · NIH-14"}
         </Typography>
       </Box>

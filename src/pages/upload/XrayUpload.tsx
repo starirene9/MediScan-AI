@@ -189,6 +189,9 @@ const XrayUpload = () => {
         </Typography>
       </Box>
 
+      {!file && <Button href="/demo" sx={{ alignSelf: "flex-start" }}>
+        {intl.formatMessage({ id: "demo_open" })}
+      </Button>}
       <Stepper
         alternativeLabel
         activeStep={prediction ? 2 : file ? 1 : 0}

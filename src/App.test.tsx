@@ -32,3 +32,13 @@ it("opens the requested study URL when already signed in", async () => {
   expect(await screen.findByText("Private workspace")).toBeTruthy();
   expect(window.location.pathname).toBe("/studies/S006");
 });
+
+it("offers the localized demo without signing the visitor in", async () => {
+  localStorage.setItem("locale", "ko");
+  window.history.replaceState(null, "", "/demo");
+  render(<App />);
+  expect(await screen.findByText(messages.ko.demo_title, {}, { timeout: 5000 })).toBeTruthy();
+  expect(screen.getByText(messages.ko.demo_exit).closest("a")?.pathname).toBe("/login");
+  expect(localStorage.getItem("isLoggedIn")).toBeNull();
+  expect(screen.queryByText("Private workspace")).toBeNull();
+});

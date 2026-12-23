@@ -17,7 +17,7 @@ For the primary candidate, balanced accuracy rose by 0.69 percentage points (pai
 
 ## External case series
 
-[COVID-19 Image Data Collection, Cohen et al.](https://github.com/ieee8023/covid-chestxray-dataset/tree/78543292f8b01d5e0ed1d0e15dce71949f0657bb) supplied 185 adult cases after filtering. We used only the pneumonia channel. Of 178 pneumonia-labelled images, the current setting flagged 75, the exploratory setting 132 and the NIH-only model 116. Among just seven No Finding images the respective false positives were 1, 4 and 3. This highly selected case series cannot estimate general screening utility. Collection labels, imaging conditions and prevalence differ from NIH. No images are redistributed.
+[COVID-19 Image Data Collection, Cohen et al.](https://github.com/ieee8023/covid-chestxray-dataset/tree/78543292f8b01d5e0ed1d0e15dce71949f0657bb) supplied 185 adult cases after filtering. We used only the pneumonia channel. Of 178 pneumonia-labelled images, the current setting flagged 75, the exploratory setting 132 and the NIH-only model 116. Among just seven No Finding images the respective false positives were 1, 4 and 3. This highly selected case series cannot estimate general screening utility. Collection labels, imaging conditions and prevalence differ from NIH. The report contains aggregate metrics. Three CC BY 4.0 figures are separately credited in the [interactive demo](../../../../public/samples/CREDITS.md).
 
 ## Protocol
 

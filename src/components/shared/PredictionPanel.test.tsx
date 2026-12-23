@@ -57,3 +57,21 @@ it("does not invent a Grad-CAM generation phase based on elapsed time", () => {
   rerender(false);
   expect(result.current.elapsedSeconds).toBe(0);
 });
+
+it("uses the actual cutoff and server flag without inventing legacy thresholds", () => {
+  render(
+    <IntlProvider locale="en" messages={messages.en}>
+      <PredictionPanel prediction={{
+        label: "Mass", confidence: 0.7,
+        findings: [
+          { name: "Mass", score: 0.7, positive: true, threshold: 0.7 },
+          { name: "Effusion", score: 0.5, positive: false, threshold: 0.5 },
+          { name: "Nodule", score: 0.49, positive: false },
+        ],
+      }} />
+    </IntlProvider>,
+  );
+  expect(screen.getByText("Model threshold 70%")).toBeTruthy();
+  expect(screen.getAllByText(/Model threshold/)).toHaveLength(2);
+  expect(screen.getAllByText("Flagged")).toHaveLength(1);
+});

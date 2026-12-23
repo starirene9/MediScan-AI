@@ -117,6 +117,9 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
           {strings.login_subtitle}
         </Typography>
+        <Button fullWidth variant="outlined" size="large" sx={{ mb: 2 }} onClick={() => navigate("/demo")}>
+          {strings.demo_open}
+        </Button>
         <form onSubmit={handleSubmit}>
           <TextField
             fullWidth

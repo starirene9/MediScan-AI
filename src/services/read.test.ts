@@ -99,3 +99,12 @@ it("ignores stale failure after another page has loaded", async () => {
     error: null,
   });
 });
+
+it("preserves Retry-After without retrying a rate-limited write", async () => {
+  const mock = vi.fn(async () => new Response("{}", {
+    status: 429, headers: { "Retry-After": "299" },
+  }));
+  vi.stubGlobal("fetch", mock);
+  await expect(deleteStudy("demo")).rejects.toMatchObject({ status: 429, retryAfter: 299 });
+  expect(mock).toHaveBeenCalledTimes(1);
+});

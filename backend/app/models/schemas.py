@@ -16,6 +16,7 @@ class PathologyFinding(BaseModel):
     name: str
     score: float = Field(ge=0, le=1)
     positive: bool = False
+    threshold: float | None = Field(default=None, ge=0, le=1)
 
 
 class Prediction(BaseModel):

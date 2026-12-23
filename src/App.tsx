@@ -24,6 +24,7 @@ export interface AuthProps {
   setLocale: (locale: string) => void;
 }
 
+const Demo = lazy(() => import("./pages/demo/Demo"));
 const Workspace = lazy(() => import("./components/ui/Workspace"));
 
 // Avoid a blank screen if a new deployment removes an older route chunk.
@@ -93,6 +94,7 @@ function App() {
         <LoadBoundary locale={locale}>
           <Suspense fallback={<div role="status">{strings.loading}</div>}>
             <Routes>
+              <Route path="/demo" element={<Demo locale={locale} signedIn={!!isAuthenticatedLS} />} />
               <Route
                 path="/login"
                 element={

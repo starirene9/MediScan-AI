@@ -28,3 +28,6 @@ terminals
 **/validation-data
 
 **/*.npz
+
+!public/samples/case-a.dcm
+!public/samples/CREDITS.md

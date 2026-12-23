@@ -1,26 +1,50 @@
 ![MediScan AI — Chest X-ray review](assets/cover.svg)
 
-<p align="center"><a href="https://mediscan-ai-production-d681.up.railway.app"><strong>Open demo</strong></a> &nbsp; · &nbsp; <a href="#evaluation">Model evaluation</a> &nbsp; · &nbsp; <a href="#local-development">Run locally</a></p>
+<p align="center"><a href="https://mediscan-ai-production-d681.up.railway.app/demo"><strong>Open demo</strong></a> &nbsp; · &nbsp; <a href="#evaluation">Model evaluation</a> &nbsp; · &nbsp; <a href="#local-development">Run locally</a></p>
 
 **React · TypeScript · FastAPI · PyTorch · Docker**
 
 MediScan AI puts a model’s findings and a reviewer’s decision side by side. Open a study, inspect the Grad-CAM overlay and accept or change the primary finding. The original prediction stays available for comparison.
 
-**Try the demo** with `admin` / `admin123`. Use the sample worklist or a public, de-identified image. Never upload personal medical records. This prototype is for demonstration only.
+**[Run an interactive analysis](https://mediscan-ai-production-d681.up.railway.app/demo)** without an account or upload. Choose a case, run inference, compare the X-ray with Grad-CAM and accept or override the model's suggestion. Use **Try another case** to clear the current review. Never upload personal medical records.
 
-![Dark-mode study detail with the original DICOM phantom and Grad-CAM overlay side by side](docs/screenshots/study-detail.jpg)
+![Case A showing the DICOM viewer, Grad-CAM, per-finding thresholds, review actions and Try another case](docs/screenshots/demo-review.png)
 
-*The viewer shows a synthetic DICOM phantom. The scores and overlay illustrate the interface and have no clinical meaning.*
+*The heatmap highlights regions that influenced a model score. It cannot establish a lesion boundary or diagnosis. [Image credits and conversions](public/samples/CREDITS.md) · [External evaluation](docs/eval/phase28/adult/README.md)*
 
 | NIH test images | Finding labels | Mean AUROC |
 | :---: | :---: | :---: |
 | **25,596** | **14** | **0.717** |
 
+## Phase 3 · Interactive demo
+
+The [case selector](src/pages/demo/Demo.tsx) always serves the same three published adult radiographs from the Phase 2.8 external evaluation. The API runs inference on demand. The examples illustrate the workflow and cannot establish accuracy or independence from pretraining.
+
+| Case | Input | What to inspect |
+| --- | --- | --- |
+| A | 8-bit DICOM Secondary Capture derived from a published JPEG | Adjust window and level. The conversion preserves the published grayscale input, with no original scanner bit depth or physical spacing available. |
+| B | PNG | The arrow belongs to the published figure. Switch off Grad-CAM to see it independently. |
+| C | JPEG | Compare the full set of scores and try an override. |
+
+![Three fixed cases with a preview, source credit and analysis button](docs/screenshots/demo-cases.png)
+
+Guest reviews live in page memory and never enter the worklist. The API still writes rendered images and overlays to demo storage. When the server returns HTTP 429, the demo shows the wait time and disables analysis until the countdown ends. It never resubmits automatically.
+
+## Phase 3.5 · Understanding the scores
+
+Each finding shows the threshold used by the [inference service](backend/app/services/inference_service.py) when available. The server flags findings before rounding. A displayed score of 50% is not a calibrated probability of disease. Older records without threshold metadata omit that field.
+
+All three external cases carry the pneumonia dataset label. Only B cleared the model's pneumonia threshold in our evaluation. The primary finding can be a different label. Inspect all 14 scores to see how the model can miss a reference label.
+
+| Tablet review in dark mode | Mobile case selection |
+| --- | --- |
+| ![Tablet review showing scores, overlay controls and review actions](docs/screenshots/demo-tablet.png) | <img src="docs/screenshots/demo-mobile.png" width="230" alt="Mobile dark mode case selector with the original publication arrow"> |
+
 ## Inside the review workflow
 
 1. [Image inference](backend/app/services/inference_service.py) prepares the image and computes per-label scores with a pretrained DenseNet-121.
 2. [The review panel](src/components/shared/ClinicalReviewPanel.tsx) captures the reviewer’s decision and optional note.
-3. [The study service](backend/app/services/study_service.py) stores the decision separately from the original prediction.
+3. For saved workspace studies, [the study service](backend/app/services/study_service.py) stores the decision separately from the original prediction.
 
 [See the threshold decision](#threshold-decision) · [Inspect the evaluation data](docs/eval/nih_test_auroc.json) · [Explore API tests](backend/tests)
 
@@ -53,7 +77,7 @@ These changes can be tested locally. The public demo may run an earlier revision
 
 ## Screenshots
 
-Captured locally with seeded examples and a synthetic phantom. Select a screenshot to inspect it at full size.
+Additional workspace views captured locally with seeded examples. Select a screenshot to inspect it at full size.
 
 | Dashboard and recent studies | Worklist and review details |
 | --- | --- |
@@ -150,7 +174,7 @@ I also fine-tuned the same DenseNet backbone on NIH as a 4-class classifier (Nor
 
 ## Live demo
 
-Public demo on Railway, single Docker container: **https://mediscan-ai-production-d681.up.railway.app**
+[Open the guest demo](https://mediscan-ai-production-d681.up.railway.app/demo) or [sign in to the workspace](https://mediscan-ai-production-d681.up.railway.app/login).
 
 | | |
 |--|--|
@@ -160,7 +184,7 @@ Public demo on Railway, single Docker container: **https://mediscan-ai-productio
 
 **Notes**
 - The demo runs with `DEMO_MODE=true`: deleting studies and editing patient details are disabled, chat and uploads are rate-limited per visitor, and data resets to the seed studies every hour.
-- Free-tier cold start + first model load can take 1–3 minutes; later analyses are faster.
+- A cold start and the first model load can take 1–3 minutes; later analyses are faster.
 
 More detail: [DEPLOY.md](DEPLOY.md)
 

@@ -44,3 +44,5 @@ backend/models/*.pt.bak
 **/validation-data/
 # Offline evaluation caches contain per-image predictions
 *.npz
+
+!public/samples/case-a.dcm

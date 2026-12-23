@@ -21,8 +21,8 @@ export interface HealthPayload {
   demoMode: boolean;
 }
 
-class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+export class HttpError extends Error {
+  constructor(readonly status: number, message: string, readonly retryAfter?: number) {
     super(message);
   }
 }
@@ -58,8 +58,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // ignore parse errors
     }
+    const wait = Number(response.headers?.get("Retry-After"));
     throw new HttpError(response.status,
-      typeof detail === "string" ? detail : `Request failed (${response.status})`
+      typeof detail === "string" ? detail : `Request failed (${response.status})`,
+      Number.isSafeInteger(wait) && wait > 0 ? wait : undefined
     );
   }
   if (response.status === 204) {
