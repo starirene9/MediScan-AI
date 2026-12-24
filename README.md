@@ -66,6 +66,28 @@ All 10 observations were preserved. The validated drafts matched the rule-based 
 
 To reproduce without a provider key, run `python -m scripts.evaluate_documentation` from `backend/`. [Evaluation details and limitations](docs/phase4-reports.md) · [Archived outputs](backend/tests/fixtures/clinical-notes.json)
 
+## Phase 5 · Clinical Assistant
+
+Open a saved study in the signed-in workspace and select **Clinical Assistant → Study tools**. The public guest demo does not include this panel. Each button runs a read-only lookup on the application server without an LLM key.
+
+| Study tools | Compare previous study |
+|---|---|
+| ![Five saved-study lookups and optional question field](docs/screenshots/assistant-tools.png) | ![Simulated comparison with linked source IDs and score changes in percentage points](docs/screenshots/assistant-comparison.png) |
+
+- **Summarize findings** shows flagged scores and the saved review decision when available.
+- **Review near-threshold scores** lists scores within five percentage points of their stored cutoffs. Distance from a cutoff does not measure clinical certainty.
+- **Compare previous study** uses the latest earlier upload with the same patient ID and modality. To link a new upload, choose **Upload follow-up**, confirm the patient link and save to the worklist. The screenshots pair unrelated public samples under a synthetic ID to demonstrate navigation. Score changes cannot establish disease progression.
+- **Check saved notes** compares recognized terms and explicit negation with model flags. It skips location and severity and leaves unmentioned findings unknown.
+- **Model performance & limits** shows per-label counts from the [Phase 2.8 evaluation](docs/eval/phase28/adult/README.md). These numbers describe agreement with dataset labels.
+
+| Tablet · Thresholds | Mobile · Dark mode | Desktop · Evaluation |
+|---|---|---|
+| ![Score gaps on tablet](docs/screenshots/assistant-tablet.png) | ![Synthetic note and model disagreement on mobile](docs/screenshots/assistant-mobile.png) | ![Pneumonia sensitivity and specificity with denominators](docs/screenshots/assistant-metrics.png) |
+
+**Where the LLM fits.** Typing a question in Study tools sends the question and routing instructions to Groq. The [server](backend/app/services/assistant_tools.py) accepts one allowlisted tool with empty arguments, then retrieves the data itself. It does not send the lookup result back to Groq. The separate **Clinical chat** tab can send conversation history and study context, including notes. Use synthetic data only. Provider calls may incur charges.
+
+In a three-question smoke test, Groq selected the expected tool for thresholds, previous studies and notes (3/3). This small check covers routing only. [Automated tests](backend/tests/test_assistant_tools.py) also cover invalid tool calls and patient boundaries.
+
 ## Inside the review workflow
 
 1. [Image inference](backend/app/services/inference_service.py) prepares the image and computes per-label scores with a pretrained DenseNet-121.
@@ -121,7 +143,9 @@ flowchart LR
     API --> DB[("SQLite<br/>studies + reviews")]
     API --> Inference["Inference service<br/>TorchXRayVision DenseNet-121"]
     Inference --> GradCAM["Grad-CAM<br/>heatmap + focus badge"]
-    API --> Chat["Clinical Assistant"] --> Groq["Groq LLM API"]
+    API --> Chat["Clinical chat"] --> Groq["Groq LLM API"]
+    API --> Tools["Read-only study tools"]
+    Tools -. "Typed question routing only" .-> Groq
     API --> Guard["Demo guard<br/>rate limits · periodic reset"]
 ```
 

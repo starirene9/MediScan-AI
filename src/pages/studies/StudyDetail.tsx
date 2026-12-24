@@ -120,13 +120,18 @@ const StudyDetail = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minHeight: "100%" }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
         <IconButton onClick={() => navigate("/studies")}>
           <ArrowBackIcon />
         </IconButton>
         <Typography variant="h6" sx={{ color: "var(--color-navy)" }}>
           {intl.formatMessage({ id: "study_detail" })} — {id}
         </Typography>
+        {study?.patientId && (
+          <Button sx={{ ml: "auto" }} variant="outlined" onClick={() => navigate("/upload", { state: { followUpId: study.id } })}>
+            {intl.formatMessage({ id: "assistant_followup" })}
+          </Button>
+        )}
       </Box>
 
       {study && <StudyMetadataBar study={study} />}

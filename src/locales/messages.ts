@@ -1,5 +1,11 @@
 export const messages: Record<string, Record<string, string>> = {
   en: {
+    assistant_tools: "Study tools",
+    assistant_chat: "Clinical chat",
+    assistant_lookup: "Saved data · Read only",
+    assistant_privacy: "Chat sends messages and selected study context to Groq. Use synthetic data only.",
+    assistant_followup: "Upload follow-up",
+    assistant_link: "Link to study {id} · Same patient ID",
     near_cutoff: "Near threshold · {gap} pp",
     cutoff_help: "Within ±5 percentage points of the decision threshold. Distance does not measure clinical certainty.",
     demo_wait: "Demo request limit reached. Try again in {seconds}s.",
@@ -210,6 +216,12 @@ export const messages: Record<string, Record<string, string>> = {
       "Could not reach the clinical assistant. Please try again.",
   },
   ko: {
+    assistant_tools: "검사 도구",
+    assistant_chat: "임상 채팅",
+    assistant_lookup: "저장된 검사 · 읽기 전용",
+    assistant_privacy: "대화와 선택한 검사 정보가 Groq로 전송됩니다. 합성 데이터만 사용하세요.",
+    assistant_followup: "추적 검사 업로드",
+    assistant_link: "검사 {id} 연결 · 동일 환자 ID",
     near_cutoff: "임계값 근접 · {gap}%p",
     cutoff_help: "표시 기준은 임계값 ±5%p입니다. 이 차이는 임상적 확신도를 나타내지 않습니다.",
     demo_wait: "데모 요청 한도에 도달했습니다. {seconds}초 후 다시 시도해 주세요.",
@@ -418,6 +430,12 @@ export const messages: Record<string, Record<string, string>> = {
       "임상 어시스턴트에 연결할 수 없습니다. 다시 시도해 주세요.",
   },
   es: {
+    assistant_tools: "Herramientas",
+    assistant_chat: "Chat clínico",
+    assistant_lookup: "Datos guardados · Solo lectura",
+    assistant_privacy: "El chat envía mensajes y contexto a Groq. Usa solo datos sintéticos.",
+    assistant_followup: "Subir seguimiento",
+    assistant_link: "Vincular con {id} · Mismo ID de paciente",
     near_cutoff: "Cerca del umbral · {gap} pp",
     cutoff_help: "Margen de ±5 puntos porcentuales. La distancia no mide la certeza clínica.",
     demo_wait: "Límite de solicitudes alcanzado. Inténtalo en {seconds} s.",

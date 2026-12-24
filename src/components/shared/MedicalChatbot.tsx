@@ -1,3 +1,4 @@
+import StudyTools from "./StudyTools";
 import { lazy, Suspense, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
   Box,
@@ -6,7 +7,7 @@ import {
   IconButton,
   Paper,
   Stack,
-  TextField,
+  TextField, Tab, Tabs,
   Typography,
 } from "@mui/material";
 import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
@@ -83,16 +84,22 @@ function resolveStudyId(
 ): string | undefined {
   const match = pathname.match(/^\/studies\/([^/]+)\/?$/);
   if (match?.[1]) return match[1];
-  return selectedStudyId ?? undefined;
+  return pathname === "/studies" ? selectedStudyId ?? undefined : undefined;
 }
 
 const MedicalChatbot = () => {
-  const intl = useIntl();
   const location = useLocation();
   const { isOpen: navOpen } = useNav();
   const selectedStudyId = useSelector(
     (state: RootState) => state.studies.selectedStudyId
   );
+  const studyId = resolveStudyId(location.pathname, selectedStudyId);
+  return <AssistantSession key={studyId ?? "general"} studyId={studyId} navOpen={navOpen} />;
+};
+
+function AssistantSession({studyId,navOpen}:{studyId?:string;navOpen:boolean}){
+  const intl=useIntl();
+  const [tools,setTools]=useState(!!studyId);
   const [open, setOpen] = useState(false);
   const navOffset = navOpen ? LAYOUT.navWidthOpen : LAYOUT.navWidthClosed;
   const [input, setInput] = useState("");
@@ -100,21 +107,19 @@ const MedicalChatbot = () => {
   const [sending, setSending] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const studyId = resolveStudyId(location.pathname, selectedStudyId);
-
   useEffect(() => {
-    if (!open) return;
+    if (!open||tools) return;
     const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open,tools]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open||tools) return;
     listRef.current?.scrollTo({
       top: listRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages, open, sending]);
+  }, [messages, open, sending,tools]);
 
   const resolveMessageText = (message: ChatMessage) => {
     if (message.messageId) {
@@ -215,11 +220,11 @@ const MedicalChatbot = () => {
             position: "fixed",
             left: `calc(${navOffset} + 8px)`,
             bottom: "calc(var(--layout-footer-height, 3rem) + 8px)",
-            width: { xs: `calc(100vw - ${navOffset} - 16px)`, sm: 380 },
+            width: { xs: `calc(100vw - ${navOffset} - 16px)`, sm: 420 },
             maxWidth: `calc(100vw - ${navOffset} - 16px)`,
             height: {
               xs: "min(70vh, 480px)",
-              sm: `min(600px, calc(100vh - ${LAYOUT.headerHeight} - ${LAYOUT.footerHeight} - 16px))`,
+              sm: `min(680px, calc(100vh - ${LAYOUT.headerHeight} - ${LAYOUT.footerHeight} - 16px))`,
             },
             zIndex: 1300,
             display: "flex",
@@ -250,7 +255,7 @@ const MedicalChatbot = () => {
                 {intl.formatMessage({ id: "medical_chatbot" })}
               </Typography>
               <Typography variant="caption" sx={{ opacity: 0.85 }} noWrap>
-                {intl.formatMessage({ id: "medical_chatbot_subtitle" })}
+                {intl.formatMessage({ id: tools?"assistant_lookup":"medical_chatbot_subtitle" })}
                 {studyId ? ` · ${studyId}` : ""}
               </Typography>
             </Box>
@@ -264,6 +269,11 @@ const MedicalChatbot = () => {
             </IconButton>
           </Box>
 
+          <Tabs aria-label={intl.formatMessage({id:"medical_chatbot"})} variant="fullWidth" value={tools?0:1} onChange={(_,value)=>setTools(value===0)} sx={{flexShrink:0,borderBottom:1,borderColor:"divider"}}>
+            <Tab label={intl.formatMessage({id:"assistant_tools"})} sx={{textTransform:"none"}}/>
+            <Tab label={intl.formatMessage({id:"assistant_chat"})} sx={{textTransform:"none"}}/>
+          </Tabs>
+          {tools ? <StudyTools studyId={studyId}/> : <>
           <Box
             ref={listRef}
             sx={{
@@ -355,7 +365,7 @@ const MedicalChatbot = () => {
               lineHeight: 1.35,
             }}
           >
-            {intl.formatMessage({ id: "medical_chatbot_disclaimer" })}
+            {intl.formatMessage({ id: "medical_chatbot_disclaimer" })} {intl.formatMessage({id:"assistant_privacy"})}
           </Typography>
 
           <Box
@@ -414,6 +424,7 @@ const MedicalChatbot = () => {
               <SendIcon fontSize="small" />
             </IconButton>
           </Box>
+          </>}
         </Paper>
       )}
     </>
