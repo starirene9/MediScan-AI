@@ -35,3 +35,5 @@ def ensure_schema(engine: Engine) -> None:
             conn.execute(text("ALTER TABLE studies ADD COLUMN review_note TEXT"))
         if "reviewed_at" not in cols:
             conn.execute(text("ALTER TABLE studies ADD COLUMN reviewed_at DATETIME"))
+        if "reports" not in cols:
+            conn.execute(text("ALTER TABLE studies ADD COLUMN reports TEXT"))

@@ -61,17 +61,41 @@ it("does not invent a Grad-CAM generation phase based on elapsed time", () => {
 it("uses the actual cutoff and server flag without inventing legacy thresholds", () => {
   render(
     <IntlProvider locale="en" messages={messages.en}>
-      <PredictionPanel prediction={{
-        label: "Mass", confidence: 0.7,
-        findings: [
-          { name: "Mass", score: 0.7, positive: true, threshold: 0.7 },
-          { name: "Effusion", score: 0.5, positive: false, threshold: 0.5 },
-          { name: "Nodule", score: 0.49, positive: false },
-        ],
-      }} />
+      <PredictionPanel
+        prediction={{
+          label: "Mass",
+          confidence: 0.7,
+          findings: [
+            { name: "Mass", score: 0.7, positive: true, threshold: 0.7 },
+            { name: "Effusion", score: 0.5, positive: false, threshold: 0.5 },
+            { name: "Nodule", score: 0.49, positive: false },
+          ],
+        }}
+      />
     </IntlProvider>,
   );
   expect(screen.getByText("Model threshold 70%")).toBeTruthy();
   expect(screen.getAllByText(/Model threshold/)).toHaveLength(2);
   expect(screen.getAllByText("Flagged")).toHaveLength(1);
+});
+
+it("shows a signed threshold gap on both sides, without guessing a legacy cutoff", () => {
+  render(
+    <IntlProvider locale="en" messages={messages.en}>
+      <PredictionPanel
+        prediction={{
+          label: "Mass",
+          confidence: 0.5162,
+          findings: [
+            { name: "Mass", positive: true, score: 0.5162, threshold: 0.5 },
+            { name: "Nodule", positive: false, score: 0.45, threshold: 0.5 },
+            { name: "Effusion", positive: true, score: 0.5 },
+          ],
+        }}
+      />
+    </IntlProvider>,
+  );
+  expect(screen.getByText(/Near threshold · \+1.62 pp/)).toBeTruthy();
+  expect(screen.getByText(/Near threshold · -5 pp/)).toBeTruthy();
+  expect(screen.getAllByText(/Near threshold/)).toHaveLength(2);
 });

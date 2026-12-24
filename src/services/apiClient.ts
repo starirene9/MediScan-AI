@@ -70,7 +70,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-async function requestWithTimeout<T>(
+export async function requestWithTimeout<T>(
   path: string,
   init: RequestInit,
   timeoutMs: number

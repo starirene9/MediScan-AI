@@ -30,3 +30,4 @@ class StudyEntity(Base):
     final_label: Mapped[str | None] = mapped_column(String(64), nullable=True)
     review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    reports: Mapped[str | None] = mapped_column(Text, nullable=True)

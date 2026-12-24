@@ -1,3 +1,4 @@
+import ReportPanel from "../../components/shared/ReportPanel";
 import LoadError from "../../components/shared/LoadError";
 import { useEffect, useState } from "react";
 import {
@@ -180,6 +181,7 @@ const StudyDetail = () => {
               multiline
               rows={6}
               fullWidth
+              inputProps={{"aria-label":intl.formatMessage({id:"radiologist_notes"})}}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={intl.formatMessage({ id: "notes_placeholder" })}
@@ -204,6 +206,7 @@ const StudyDetail = () => {
               </Button>
             </Box>
           </Paper>
+          {study && <ReportPanel notes={notes} key={study.id} studyId={study.id} prediction={study.prediction} />}
         </Box>
       </Box>
     </Box>

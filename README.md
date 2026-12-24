@@ -40,6 +40,32 @@ All three external cases carry the pneumonia dataset label. Only B cleared the m
 | --- | --- |
 | ![Tablet review showing scores, overlay controls and review actions](docs/screenshots/demo-tablet.png) | <img src="docs/screenshots/demo-mobile.png" width="230" alt="Mobile dark mode case selector with the original publication arrow"> |
 
+## Phase 4.8 · Rule-based clinical documentation
+
+After analysis, select **Generate structured report**. The demo notes are synthetic writing exercises independent of the X-ray. In the workspace, the report uses the current **Radiologist Notes**. The [server-side formatter](backend/app/services/documentation.py) expands supported abbreviations, preserves negations and keeps model scores in a separate reference panel. Unsupported wording stays verbatim for manual review. Reviewers can edit, compare and save versions on a saved study.
+
+Report generation makes **zero LLM requests** and needs no provider key. The [Clinical Assistant](backend/app/services/chat_service.py) still uses Groq for conversational questions. Notes go to the application server, so use synthetic data only.
+
+| Structured draft from Case A notes | Edited impression flagged for review |
+| --- | --- |
+| [![Original notes, rule-based draft and separate model reference](docs/screenshots/clinical-documentation.png)](docs/screenshots/clinical-documentation.png) | [![Review showing a manual change alongside the original impression](docs/screenshots/note-comparison.png)](docs/screenshots/note-comparison.png) |
+
+[Mobile dark mode](docs/screenshots/mobile-documentation.png) · [Tablet layout](docs/screenshots/tablet-documentation.png) · [Review workflow and limits](docs/phase4-reports.md)
+
+## Phase 4.9 · Did an LLM improve these drafts?
+
+We compared three archived Qwen 3.8 27B responses with the current formatter on the same synthetic notes. The [offline evaluation](backend/scripts/evaluate_documentation.py) checks the observation list, including negation, then compares the rendered findings, impression and limitations. Both paths share the same renderer.
+
+| Example | Source observations | Preserved after validation | Rendered text matches rules |
+| --- | ---: | ---: | :---: |
+| A · Abbreviations and coordinated negation | 4 | 4 | Yes |
+| B · Left-sided findings | 3 | 3 | Yes |
+| C · Negative observations only | 3 | 3 | Yes |
+
+All 10 observations were preserved. The validated drafts matched the rule-based output in **3 of 3 cases**. We removed the provider dependency from reporting to avoid token charges and rate-limit failures for this workflow. This comparison covers three short examples. It does not establish clinical accuracy, time savings or equivalence on unrestricted notes.
+
+To reproduce without a provider key, run `python -m scripts.evaluate_documentation` from `backend/`. [Evaluation details and limitations](docs/phase4-reports.md) · [Archived outputs](backend/tests/fixtures/clinical-notes.json)
+
 ## Inside the review workflow
 
 1. [Image inference](backend/app/services/inference_service.py) prepares the image and computes per-label scores with a pretrained DenseNet-121.

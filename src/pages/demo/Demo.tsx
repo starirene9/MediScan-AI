@@ -1,3 +1,4 @@
+import ReportPanel from "../../components/shared/ReportPanel";
 import SwapHorizRounded from "@mui/icons-material/SwapHorizRounded";
 import { HttpError, AnalysisRequestError } from "../../services/apiClient";
 import { useEffect, useState } from "react";
@@ -25,6 +26,11 @@ import {
 } from "../../services/analysisService";
 import type { ClinicalReview } from "../../types/study";
 
+const examples:Record<string,string>={
+  A:"Mild RLL opacity\nNo pleural effusion or PTX\nHeart size normal",
+  B:"No PTX\nSmall left pleural effusion\nMild LLL atelectasis",
+  C:"No focal consolidation\nNo pleural effusion\nNo PTX",
+};
 const formats = [
   {
     name: "DICOM",
@@ -226,6 +232,7 @@ export default function Demo({
                   <Paper sx={{ p: 2 }}>
                     <PredictionPanel prediction={result.prediction} />
                   </Paper>
+                  <ReportPanel prediction={result.prediction} example={examples[format.id]} />
                   <Paper sx={{ p: 2 }}>
                     {review && (
                       <Alert severity="success" sx={{ mb: 2 }}>

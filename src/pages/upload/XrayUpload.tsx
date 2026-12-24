@@ -1,3 +1,4 @@
+import ReportPanel from "../../components/shared/ReportPanel";
 import { nextPatientFields } from "../../utils/uploadPolicy";
 import { useEffect, useState } from "react";
 import {
@@ -394,7 +395,8 @@ const XrayUpload = () => {
             rows={4}
             fullWidth
             disabled={busy}
-            value={notes}
+            inputProps={{"aria-label":intl.formatMessage({id:"radiologist_notes"})}}
+              value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={intl.formatMessage({ id: "notes_placeholder" })}
           />
@@ -413,6 +415,7 @@ const XrayUpload = () => {
           </Tooltip>
         </Paper>
 
+        {prediction && !analyzing && <ReportPanel notes={notes} key={serverImageUrl} prediction={prediction} />}
         {prediction && error && (
           <Alert severity="error" onClose={() => setError(null)}>
             {error}

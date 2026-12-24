@@ -1,5 +1,7 @@
 export const messages: Record<string, Record<string, string>> = {
   en: {
+    near_cutoff: "Near threshold · {gap} pp",
+    cutoff_help: "Within ±5 percentage points of the decision threshold. Distance does not measure clinical certainty.",
     demo_wait: "Demo request limit reached. Try again in {seconds}s.",
     demo_ready: "You can retry now.",
     demo_arrow: "The arrow is part of the published image.",
@@ -208,6 +210,8 @@ export const messages: Record<string, Record<string, string>> = {
       "Could not reach the clinical assistant. Please try again.",
   },
   ko: {
+    near_cutoff: "임계값 근접 · {gap}%p",
+    cutoff_help: "표시 기준은 임계값 ±5%p입니다. 이 차이는 임상적 확신도를 나타내지 않습니다.",
     demo_wait: "데모 요청 한도에 도달했습니다. {seconds}초 후 다시 시도해 주세요.",
     demo_ready: "이제 다시 시도할 수 있습니다.",
     demo_arrow: "화살표는 원본 논문에 포함된 표시입니다.",
@@ -414,6 +418,8 @@ export const messages: Record<string, Record<string, string>> = {
       "임상 어시스턴트에 연결할 수 없습니다. 다시 시도해 주세요.",
   },
   es: {
+    near_cutoff: "Cerca del umbral · {gap} pp",
+    cutoff_help: "Margen de ±5 puntos porcentuales. La distancia no mide la certeza clínica.",
     demo_wait: "Límite de solicitudes alcanzado. Inténtalo en {seconds} s.",
     demo_ready: "Ya puedes volver a intentarlo.",
     demo_arrow: "La flecha forma parte de la imagen publicada.",

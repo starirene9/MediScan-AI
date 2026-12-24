@@ -112,3 +112,7 @@ async def run_periodic_reset(interval_minutes: int) -> None:
             logger.info("Demo data reset")
         except Exception:
             logger.exception("Demo data reset failed")
+
+
+def limit_reports(request: Request) -> None:
+    _enforce(request, "report", settings.demo_chat_limit, settings.demo_chat_window_seconds)
