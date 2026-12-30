@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediScan AI · Workspace tour</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1120;color:#f7fafc;font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:18px 4vw 38px}header,section{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,h2{font-size:18px;margin:0}h1 span{color:#60ead6}h2{font-size:16px}a{color:#94ece1;text-decoration:none}a:hover{text-decoration:underline}video{display:block;margin:16px auto;width:100%;max-height:65vh;border-radius:12px;background:#070d17}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(222px,1fr));gap:8px;margin:12px 0 24px}#list a{background:#152037;color:#f3f6ff;padding:12px;border:1px solid #25344f;border-radius:10px;display:flex;align-items:baseline;font-size:14px;gap:12px}#list a:hover,#list a[aria-current]{background:#103938;border-color:#51d6c6;text-decoration:none}time{font-variant-numeric:tabular-nums;color:#62e9d7;font-weight:650}footer,header a,section a{font-size:13px;color:#adbed6}a:focus-visible{outline:3px solid #f6ba61}footer{border-top:1px solid #283349;padding-top:14px} @media(max-width:540px){main{padding:12px}video{position:sticky;top:0;z-index:1}h1{font-size:16px}}
+</style>
+<main><header><h1>MediScan <span>AI</span> · Workspace tour</h1><a href="https://github.com/starirene9/MediScan-AI">GitHub ↗</a></header>
+<video controls playsinline muted preload="metadata" src="./tour.mp4" aria-label="MediScan AI walkthrough with English captions"></video>
+<section><h2>Jump to a chapter</h2><a download href="./tour.mp4">Download MP4 ↓</a></section>
+<nav id="list" aria-label="Chapters"></nav>
+<footer>Recorded with automated pointer interactions, public sample images and synthetic notes. This selected example illustrates the workflow, not diagnostic performance. <a href="https://github.com/starirene9/MediScan-AI/blob/main/public/samples/CREDITS.md">Image credits</a> · <a href="https://mediscan-ai-production-d681.up.railway.app/demo">Try the demo</a></footer>
+</main>
+<script src="chapters.js"></script>
+<script>
+const v=document.querySelector('video'), list=document.querySelector('#list');
+const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const links=chapters.map(([t,name])=>{
+ const a=document.createElement('a'),tm=document.createElement('time');
+ tm.textContent=clock(t);a.href='#t='+t;a.append(tm,document.createTextNode(name));list.append(a);
+ a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);seek(true)};return a;
+});
+function seek(scroll=false){
+ const t=Number(location.hash.slice(3))||0;
+ if(!Number.isFinite(v.duration))return;
+ v.currentTime=Math.max(0,Math.min(t,v.duration));
+ if(scroll)v.scrollIntoView({block:'nearest'});
+ v.play().catch(()=>{});
+}
+function highlight(){let k=0;chapters.forEach(([t],i)=>{if(t<=v.currentTime+.02)k=i});links.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}
+v.ontimeupdate=highlight;v.onseeked=highlight;
+if(v.readyState)seek();else v.onloadedmetadata=()=>seek();
+window.onhashchange=()=>seek(true)
+</script></html>
