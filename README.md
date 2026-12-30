@@ -4,9 +4,9 @@
 
 MediScan AI is a chest X-ray review prototype. Inspect a model's findings, compare them with notes and record a review while preserving the original prediction.
 
-**[Full video · 1 min 27 sec · MP4](https://raw.githubusercontent.com/starirene9/MediScan-AI/main/docs/media/review-workflow.mp4)** &nbsp; · &nbsp; **[Try the guest demo](https://mediscan-ai-production-d681.up.railway.app/demo)** &nbsp; · &nbsp; [Screen guide](#workspace-tour) &nbsp; · &nbsp; [Model evaluation](#evaluation)
+**[Full video · 2:43 · MP4](https://raw.githubusercontent.com/starirene9/MediScan-AI/main/docs/media/review-workflow.mp4)** &nbsp; · &nbsp; **[Try the guest demo](https://mediscan-ai-production-d681.up.railway.app/demo)** &nbsp; · &nbsp; [Screen guide](#workspace-tour) &nbsp; · &nbsp; [Model evaluation](#evaluation)
 
-No sign-in is needed for the video or guest demo. The preview below loops through the workspace. Select it to open or download the full recording with English captions.
+No sign-in is needed for the video or guest demo. The preview shows one frame per chapter. The full tour scrolls through each screen in order. Select it to open or download the full recording with English captions.
 
 [![Animated preview of the dashboard, worklist, upload, review tabs, assistant and quality monitoring](docs/media/review-workflow.gif)](https://raw.githubusercontent.com/starirene9/MediScan-AI/main/docs/media/review-workflow.mp4)
 
@@ -15,16 +15,16 @@ No sign-in is needed for the video or guest demo. The preview below loops throug
 | Time | Screen | What to look for |
 |---|---|---|
 | 00:00 | [Dashboard](docs/screenshots/queue.png) | Switch between pending and recently reviewed studies. |
-| 00:06 | [Studies Worklist](docs/screenshots/worklist.png) | Find a case using the search field. |
-| 00:12 | [X-ray Upload](docs/screenshots/upload.png) | Preview an image and run inference before saving. |
-| 00:22 | [Findings](docs/screenshots/study-tabs.png) | Inspect scores and the Grad-CAM overlay. |
-| 00:27 | [Review](docs/screenshots/review.png) | Accept the label or choose a correction and reason. |
-| 00:32 | [Report](docs/screenshots/report.png) | Structure synthetic notes into an editable draft. |
-| 00:38 | [History](docs/screenshots/history.png) | Expand a previously reviewed version in a second example. |
-| 00:44 | [Study tools](docs/screenshots/study-assistant.png) | Check cutoffs, simulated comparisons, note discrepancies and evaluation data. |
-| 01:11 | [Clinical chat](docs/screenshots/chat.png) | Compose a question in the separate chat tab. The example is unsent. |
-| 01:16 | [AI Quality](docs/screenshots/quality.png) | Separate analysis success from review decisions. |
-| 01:22 | [Activity](docs/screenshots/activity.png) | Filter recent events and expand an entry. |
+| 00:10 | [Studies Worklist](docs/screenshots/worklist.png) | Find a case using the search field. |
+| 00:21 | [X-ray Upload](docs/screenshots/upload.png) | Preview an image and run inference before saving. |
+| 00:49 | [Findings](docs/screenshots/study-tabs.png) | Inspect scores and the Grad-CAM overlay. |
+| 01:02 | [Review](docs/screenshots/review.png) | Accept the label or choose a correction and reason. |
+| 01:13 | [Report](docs/screenshots/report.png) | Structure synthetic notes into an editable draft. |
+| 01:24 | [History](docs/screenshots/history.png) | Compare the original draft with the saved review for the same study. |
+| 01:34 | [Study tools](docs/screenshots/study-assistant.png) | Check cutoffs, simulated comparisons, note discrepancies and evaluation data. |
+| 02:11 | [Clinical chat](docs/screenshots/chat.png) | Compose a question in the separate chat tab. The example is unsent. |
+| 02:18 | [AI Quality](docs/screenshots/quality.png) | Separate analysis success from review decisions. |
+| 02:29 | [Activity](docs/screenshots/activity.png) | Scroll through recent events and expand an entry. |
 
 Recorded locally from the public release with synthetic notes and public samples. The paired images simulate the follow-up workflow and do not represent the same patient. [Product decisions](docs/case-study.md) · [Run locally](#local-development)
 
