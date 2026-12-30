@@ -6,6 +6,13 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   assetsInclude: ["**/*.jpg", "**/*.png", "**/*.svg"],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: { router: ["react-router-dom"], translations: ["./src/locales/messages.ts"] },
+      },
+    },
+  },
   optimizeDeps: {
     include: ["react-intl"],
   },

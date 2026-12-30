@@ -2,7 +2,7 @@
 """
 Fine-tune TorchXRayVision DenseNet121 for MediScan 4-class labels on NIH ChestX-ray14.
 
-Uses official NIH train_val_list.txt (train) and test_list.txt (eval).
+Hold out 20% of development patients for checkpoint selection. Test only with --final-test.
 
 Example:
   python scripts/train_mediscan_classifier.py \\
@@ -28,6 +28,7 @@ if str(BACKEND_ROOT) not in sys.path:
 
 import numpy as np
 import torch
+from scripts.nih_splits import split_for_training
 import torch.nn as nn
 import torchxrayvision as xrv
 import torchvision.transforms as T
@@ -180,7 +181,7 @@ def main() -> None:
         "--max-eval",
         type=int,
         default=4000,
-        help="Cap eval samples during training (0=full test set).",
+        help="Cap validation samples during training (0=full validation set).",
     )
     parser.add_argument(
         "--single-label-only",
@@ -193,12 +194,15 @@ def main() -> None:
         action="store_true",
         help="Disable single-label filter (noisier, usually lower accuracy).",
     )
+    parser.add_argument("--final-test", action="store_true",
+                        help="Once training is frozen, score the best checkpoint on the official test split.")
     args = parser.parse_args()
+    if args.epochs < 1:
+        parser.error("--epochs must be positive")
     single_label_only = not args.allow_multilabel
 
     csv_path = args.archive / "Data_Entry_2017.csv"
-    train_files = set((args.archive / "train_val_list.txt").read_text().splitlines())
-    test_files = set((args.archive / "test_list.txt").read_text().splitlines())
+    train_files, val_files, test_files = split_for_training(args.archive)
 
     print("Indexing PNG files...", flush=True)
     image_index = build_image_index(args.archive)
@@ -206,21 +210,21 @@ def main() -> None:
 
     print(f"Label mode: {'single-label-only' if single_label_only else 'priority multilabel'}", flush=True)
     train_rows = load_split_rows(csv_path, train_files, single_label_only=single_label_only)
-    test_rows = load_split_rows(csv_path, test_files, single_label_only=single_label_only)
+    val_rows = load_split_rows(csv_path, val_files, single_label_only=single_label_only)
     print("Train class counts:", dict(Counter(MEDISCAN_LABELS[i] for _, i in train_rows)), flush=True)
 
     if args.max_per_class > 0:
         train_rows = cap_per_class(train_rows, args.max_per_class, seed=42)
         print(f"Capped train rows: {len(train_rows)} ({args.max_per_class}/class max)", flush=True)
 
-    if args.max_eval > 0 and len(test_rows) > args.max_eval:
-        test_rows = cap_per_class(test_rows, max(1, args.max_eval // len(MEDISCAN_LABELS)), seed=99)
-        print(f"Capped eval rows: {len(test_rows)} (balanced)", flush=True)
+    if args.max_eval > 0 and len(val_rows) > args.max_eval:
+        val_rows = cap_per_class(val_rows, max(1, args.max_eval // len(MEDISCAN_LABELS)), seed=99)
+        print(f"Capped validation rows: {len(val_rows)} (balanced)", flush=True)
 
-    print(f"Train rows: {len(train_rows)} | Test rows: {len(test_rows)}", flush=True)
+    print(f"Train rows: {len(train_rows)} | Validation rows: {len(val_rows)}", flush=True)
 
     train_ds = NihMediScanDataset(train_rows, image_index, train=True)
-    test_ds = NihMediScanDataset(test_rows, image_index, train=False)
+    val_ds = NihMediScanDataset(val_rows, image_index, train=False)
     train_loader = DataLoader(
         train_ds,
         batch_size=args.batch_size,
@@ -228,8 +232,8 @@ def main() -> None:
         num_workers=args.num_workers,
         pin_memory=False,
     )
-    test_loader = DataLoader(
-        test_ds,
+    val_loader = DataLoader(
+        val_ds,
         batch_size=args.batch_size,
         shuffle=False,
         num_workers=args.num_workers,
@@ -255,7 +259,7 @@ def main() -> None:
         lr=args.lr,
     )
 
-    best_acc = 0.0
+    best_acc = -1.0
     total_batches = len(train_loader)
     for epoch in range(1, args.epochs + 1):
         if epoch == args.freeze_epochs + 1:
@@ -286,7 +290,7 @@ def main() -> None:
                 )
 
         train_loss = running_loss / max(seen, 1)
-        val_acc, per_class = evaluate(model, test_loader, device)
+        val_acc, per_class = evaluate(model, val_loader, device)
         elapsed = time.time() - t0
         print(
             f"Epoch {epoch}/{args.epochs} "
@@ -303,7 +307,7 @@ def main() -> None:
 
     print(f"\nBest validation accuracy: {best_acc:.1%}", flush=True)
 
-    if args.max_eval > 0:
+    if args.final_test:
         full_test = load_split_rows(csv_path, test_files, single_label_only=single_label_only)
         full_loader = DataLoader(
             NihMediScanDataset(full_test, image_index, train=False),

@@ -331,8 +331,7 @@ function Viewport({
           </button>
           {overlay && gradCamMeta && (
             <span>
-              {gradCamMeta.finding} · {Math.round(gradCamMeta.confidence * 100)}
-              %
+              {gradCamMeta.finding} · {intl.formatNumber(gradCamMeta.confidence, { style: "percent", maximumFractionDigits: 2 })}
             </span>
           )}
         </div>

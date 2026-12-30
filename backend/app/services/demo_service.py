@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import shutil
 import time
 from collections import defaultdict, deque
@@ -35,7 +36,7 @@ class RateLimiter:
             while hits and now - hits[0] >= window_seconds:
                 hits.popleft()
             if len(hits) >= limit:
-                return max(1, int(window_seconds - (now - hits[0])))
+                return max(1, math.ceil(window_seconds - (now - hits[0])))
             hits.append(now)
             return None
 
@@ -86,6 +87,8 @@ def reset_demo_data() -> None:
     """Restore seed studies and remove every uploaded file."""
     db = SessionLocal()
     try:
+        from app.models.entities import QualityEvent
+        db.query(QualityEvent).delete()
         db.query(StudyEntity).delete()
         db.add_all(build_seed_studies())
         db.commit()
@@ -111,3 +114,7 @@ async def run_periodic_reset(interval_minutes: int) -> None:
             logger.info("Demo data reset")
         except Exception:
             logger.exception("Demo data reset failed")
+
+
+def limit_reports(request: Request) -> None:
+    _enforce(request, "report", settings.demo_chat_limit, settings.demo_chat_window_seconds)

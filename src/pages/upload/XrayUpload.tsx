@@ -1,3 +1,4 @@
+import ReportPanel from "../../components/shared/ReportPanel";
 import { nextPatientFields } from "../../utils/uploadPolicy";
 import { useEffect, useState } from "react";
 import {
@@ -18,9 +19,9 @@ import {
 import MicIcon from "@mui/icons-material/Mic";
 import StopIcon from "@mui/icons-material/Stop";
 import { useIntl } from "react-intl";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { AppDispatch } from "../../store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useLocation } from "react-router-dom";
+import { AppDispatch, type RootState } from "../../store/store";
 import { saveStudyToWorklist } from "../../features/studies/studies-slice";
 import ImageUploadZone from "../../components/shared/ImageUploadZone";
 import ImageViewer from "../../components/shared/ImageViewer";
@@ -35,6 +36,9 @@ const XrayUpload = () => {
   const intl = useIntl();
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
+  const priorId = useLocation().state?.followUpId;
+  const prior = useSelector((state: RootState) => priorId ? state.studies.studies[priorId] : undefined);
+  const [linked, setLinked] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [samePatient, setSamePatient] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -144,7 +148,7 @@ const XrayUpload = () => {
     try {
       const study = await dispatch(
         saveStudyToWorklist({
-          patientId: null,
+          patientId: linked && prior && prior.patientName === patientName ? prior.patientId : null,
           patientName: patientName.trim(),
           age: 0,
           gender: "Unknown",
@@ -189,6 +193,9 @@ const XrayUpload = () => {
         </Typography>
       </Box>
 
+      {!file && <Button href="/demo" sx={{ alignSelf: "flex-start" }}>
+        {intl.formatMessage({ id: "demo_open" })}
+      </Button>}
       <Stepper
         alternativeLabel
         activeStep={prediction ? 2 : file ? 1 : 0}
@@ -247,7 +254,7 @@ const XrayUpload = () => {
             <ImageUploadZone
               onBusy={setPreviewBusy}
               onPreviewError={() => {
-                if (file) setPatientName("");
+                if (file) { setPatientName(""); setLinked(false); }
               }}
               disabled={busy || listening}
               fillHeight
@@ -260,6 +267,7 @@ const XrayUpload = () => {
                     samePatient,
                   );
                   setPatientName(next.patientName);
+                  if (!next.patientName) setLinked(false);
                   setNotes(next.notes);
                   setSamePatient(false);
                   setPatientNameError(false);
@@ -274,11 +282,21 @@ const XrayUpload = () => {
               }}
               label={intl.formatMessage({ id: "upload_xray_image" })}
             />
+            {prior && (
+              <FormControlLabel
+                control={<Checkbox checked={linked} disabled={busy} onChange={(_, checked) => {
+                  setLinked(checked);
+                  setPatientName(checked ? prior.patientName : "");
+                  setPatientNameError(false);
+                }} />}
+                label={intl.formatMessage({ id: "assistant_link" }, { id: prior.id })}
+              />
+            )}
             <TextField
               fullWidth
               required
               label={intl.formatMessage({ id: "patient_name" })}
-              disabled={busy}
+              disabled={busy || (linked && !!prior)}
               value={patientName}
               onChange={(e) => {
                 setPatientName(e.target.value);
@@ -391,7 +409,8 @@ const XrayUpload = () => {
             rows={4}
             fullWidth
             disabled={busy}
-            value={notes}
+            inputProps={{"aria-label":intl.formatMessage({id:"radiologist_notes"})}}
+              value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={intl.formatMessage({ id: "notes_placeholder" })}
           />
@@ -410,6 +429,7 @@ const XrayUpload = () => {
           </Tooltip>
         </Paper>
 
+        {prediction && !analyzing && <ReportPanel notes={notes} key={serverImageUrl} prediction={prediction} />}
         {prediction && error && (
           <Alert severity="error" onClose={() => setError(null)}>
             {error}

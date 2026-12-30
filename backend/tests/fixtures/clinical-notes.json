@@ -1,0 +1,5 @@
+{
+  "A": "{\n  \"findings\": [\n    \"Mild right lower lobe opacity\",\n    \"No pleural effusion\",\n    \"No pneumothorax\",\n    \"Heart size normal\"\n  ],\n  \"impression\": [\n    \"Mild right lower lobe opacity\"\n  ]\n}",
+  "B": "{\n  \"findings\": [\n    \"No pneumothorax\",\n    \"Small left pleural effusion\",\n    \"Mild left lower lobe atelectasis\"\n  ],\n  \"impression\": [\n    \"Small left pleural effusion\",\n    \"Mild left lower lobe atelectasis\"\n  ]\n}",
+  "C": "{\n  \"findings\": [\n    \"No focal consolidation\",\n    \"No pleural effusion\",\n    \"No pneumothorax\"\n  ],\n  \"impression\": []\n}"
+}

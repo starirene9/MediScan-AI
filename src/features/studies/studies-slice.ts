@@ -92,14 +92,16 @@ export const submitClinicalReview = createAsyncThunk(
   async ({
     id,
     decision,
+    reason,
     finalLabel,
     note,
   }: {
     id: string;
     decision: "accepted" | "overridden";
+    reason?: string;
     finalLabel?: string;
     note?: string;
-  }) => submitStudyReview(id, { decision, finalLabel, note })
+  }) => submitStudyReview(id, { decision, finalLabel, note, reason })
 );
 
 export const studiesSlice = createSlice({

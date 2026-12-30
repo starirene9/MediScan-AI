@@ -1,5 +1,6 @@
 import {
-  BrowserRouter as Router,
+  createBrowserRouter,
+  RouterProvider,
   Routes,
   Route,
   Navigate,
@@ -24,6 +25,7 @@ export interface AuthProps {
   setLocale: (locale: string) => void;
 }
 
+const Demo = lazy(() => import("./pages/demo/Demo"));
 const Workspace = lazy(() => import("./components/ui/Workspace"));
 
 // Avoid a blank screen if a new deployment removes an older route chunk.
@@ -49,27 +51,25 @@ class LoadBoundary extends Component<{ children: ReactNode; locale: string }> {
 }
 
 function App() {
+  const [router] = useState(() =>
+    createBrowserRouter([{ path: "*", element: <Application /> }]),
+  );
+  return <RouterProvider router={router} />;
+}
+function Application() {
   const [isAuthenticatedLS, setIsAuthenticatedLS] = useLocalStorage(
     "isLoggedIn",
     false,
   );
-  const [locale, setLocale] = useState<keyof typeof messages>(
-    (localStorage.getItem("locale") as keyof typeof messages) || "en",
-  );
+  const [locale, setLocale] = useState(() => {
+    const saved = localStorage.getItem("locale");
+    return saved && Object.prototype.hasOwnProperty.call(messages, saved)
+      ? saved
+      : "en";
+  });
 
   useEffect(() => {
-    const handleBeforeUnload = () => {
-      localStorage.removeItem("locale");
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
-
-  useEffect(() => {
+    document.documentElement.lang = locale;
     localStorage.setItem("locale", locale);
   }, [locale]);
 
@@ -89,34 +89,42 @@ function App() {
   const strings = messages[locale] || messages.en;
   return (
     <ColorModeProvider>
-      <Router>
-        <LoadBoundary locale={locale}>
-          <Suspense fallback={<div role="status">{strings.loading}</div>}>
-            <Routes>
-              <Route
-                path="/login"
-                element={
-                  isAuthenticatedLS ? (
-                    <Navigate to="/" replace />
-                  ) : (
-                    <Login locale={locale} {...auth} />
-                  )
-                }
-              />
-              <Route
-                path="/*"
-                element={
-                  isAuthenticatedLS ? (
-                    <Workspace locale={locale} {...auth} />
-                  ) : (
-                    <Navigate to="/login" replace />
-                  )
-                }
-              />
-            </Routes>
-          </Suspense>
-        </LoadBoundary>
-      </Router>
+      <LoadBoundary locale={locale}>
+        <Suspense fallback={<div role="status">{strings.loading}</div>}>
+          <Routes>
+            <Route
+              path="/demo"
+              element={
+                <Demo
+                  setLocale={setLocale}
+                  locale={locale}
+                  signedIn={!!isAuthenticatedLS}
+                />
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                isAuthenticatedLS ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <Login locale={locale} {...auth} />
+                )
+              }
+            />
+            <Route
+              path="/*"
+              element={
+                isAuthenticatedLS ? (
+                  <Workspace locale={locale} {...auth} />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+          </Routes>
+        </Suspense>
+      </LoadBoundary>
     </ColorModeProvider>
   );
 }

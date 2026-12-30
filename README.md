@@ -1,30 +1,136 @@
 ![MediScan AI — Chest X-ray review](assets/cover.svg)
 
-<p align="center"><a href="https://mediscan-ai-production-d681.up.railway.app"><strong>Open demo</strong></a> &nbsp; · &nbsp; <a href="#evaluation">Model evaluation</a> &nbsp; · &nbsp; <a href="#local-development">Run locally</a></p>
+<p align="center"><a href="https://mediscan-ai-production-d681.up.railway.app/demo"><strong>Open demo</strong></a> &nbsp; · &nbsp; <a href="#evaluation">Model evaluation</a> &nbsp; · &nbsp; <a href="#local-development">Run locally</a></p>
 
 **React · TypeScript · FastAPI · PyTorch · Docker**
 
 MediScan AI puts a model’s findings and a reviewer’s decision side by side. Open a study, inspect the Grad-CAM overlay and accept or change the primary finding. The original prediction stays available for comparison.
 
-**Try the demo** with `admin` / `admin123`. Use the sample worklist or a public, de-identified image. Never upload personal medical records. This prototype is for demonstration only.
+**[Run an interactive analysis](https://mediscan-ai-production-d681.up.railway.app/demo)** without an account or upload. Choose a case, run inference, compare the X-ray with Grad-CAM and accept or override the model's suggestion. Use **Try another case** to clear the current review. Never upload personal medical records.
 
-![Dark-mode study detail with the original DICOM phantom and Grad-CAM overlay side by side](docs/screenshots/study-detail.jpg)
+![Case A showing the DICOM viewer, Grad-CAM, per-finding thresholds, review actions and Try another case](docs/screenshots/demo-review.png)
 
-*The viewer shows a synthetic DICOM phantom. The scores and overlay illustrate the interface and have no clinical meaning.*
+*The heatmap highlights regions that influenced a model score. It cannot establish a lesion boundary or diagnosis. [Image credits and conversions](public/samples/CREDITS.md) · [External evaluation](docs/eval/phase28/adult/README.md)*
 
 | NIH test images | Finding labels | Mean AUROC |
 | :---: | :---: | :---: |
 | **25,596** | **14** | **0.717** |
 
+## Review workflow · Local portfolio build
+
+[Watch the 33-second walkthrough](docs/media/review-workflow.mp4) · [Product decisions and evaluation](docs/case-study.md) · [Deployment checks](DEPLOY.md#phase-7--deployment-checks-and-optional-private-access)
+
+The recording uses public samples and synthetic notes. The hosted demo may run an earlier version.
+
+### Phase 8.2–8.8 · From queue to review
+
+Start with **Pending Review** or **Recently reviewed**. The summary cards lead to the corresponding worklist filters. A study opens with its image and four tabs. **Findings** shows model output, **Review** records a decision, **Report** contains notes and drafts, and **History** lists reviewed versions. Switch tabs without losing edits. Navigation warns before discarding unfinished work. Opt in to open the next pending study after review. The queue follows upload time, with no urgency ranking.
+
+![Saved study with image controls and tabbed findings](docs/screenshots/study-tabs.png)
+
+Open **Clinical Assistant** from the study toolbar for a right-hand panel on desktop or a full-screen panel on phones. The comparison shown here uses unrelated public samples linked for a simulated workflow.
+
+[Assistant beside the image](docs/screenshots/study-assistant.png) · [Mobile queue](docs/screenshots/queue-mobile.png) · [Activity filter](docs/screenshots/activity.png)
+
+## Phase 3 · Interactive demo
+
+The [case selector](src/pages/demo/Demo.tsx) always serves the same three published adult radiographs from the Phase 2.8 external evaluation. The API runs inference on demand. The examples illustrate the workflow and cannot establish accuracy or independence from pretraining.
+
+| Case | Input | What to inspect |
+| --- | --- | --- |
+| A | 8-bit DICOM Secondary Capture derived from a published JPEG | Adjust window and level. The conversion preserves the published grayscale input, with no original scanner bit depth or physical spacing available. |
+| B | PNG | The arrow belongs to the published figure. Switch off Grad-CAM to see it independently. |
+| C | JPEG | Compare the full set of scores and try an override. |
+
+![Three fixed cases with a preview, source credit and analysis button](docs/screenshots/demo-cases.png)
+
+Guest reviews live in page memory and never enter the worklist. The API still writes rendered images and overlays to demo storage. When the server returns HTTP 429, the demo shows the wait time and disables analysis until the countdown ends. It never resubmits automatically.
+
+## Phase 3.5 · Understanding the scores
+
+Each finding shows the threshold used by the [inference service](backend/app/services/inference_service.py) when available. The server flags findings before rounding. A displayed score of 50% is not a calibrated probability of disease. Older records without threshold metadata omit that field.
+
+All three external cases carry the pneumonia dataset label. Only B cleared the model's pneumonia threshold in our evaluation. The primary finding can be a different label. Inspect all 14 scores to see how the model can miss a reference label.
+
+| Tablet review in dark mode | Mobile case selection |
+| --- | --- |
+| ![Tablet review showing scores, overlay controls and review actions](docs/screenshots/demo-tablet.png) | <img src="docs/screenshots/demo-mobile.png" width="230" alt="Mobile dark mode case selector with the original publication arrow"> |
+
+## Phase 4.8 · Rule-based clinical documentation
+
+After analysis, select **Generate structured report**. The demo notes are synthetic writing exercises independent of the X-ray. In the workspace, the report uses the current **Radiologist Notes**. The [server-side formatter](backend/app/services/documentation.py) expands supported abbreviations, preserves negations and keeps model scores in a separate reference panel. Unsupported wording stays verbatim for manual review. Reviewers can edit, compare and save versions on a saved study.
+
+Report generation makes **zero LLM requests** and needs no provider key. The [Clinical Assistant](backend/app/services/chat_service.py) still uses Groq for conversational questions. Notes go to the application server, so use synthetic data only.
+
+| Structured draft from Case A notes | Edited impression flagged for review |
+| --- | --- |
+| [![Original notes, rule-based draft and separate model reference](docs/screenshots/clinical-documentation.png)](docs/screenshots/clinical-documentation.png) | [![Review showing a manual change alongside the original impression](docs/screenshots/note-comparison.png)](docs/screenshots/note-comparison.png) |
+
+[Mobile dark mode](docs/screenshots/mobile-documentation.png) · [Tablet layout](docs/screenshots/tablet-documentation.png) · [Review workflow and limits](docs/phase4-reports.md)
+
+## Phase 4.9 · Did an LLM improve these drafts?
+
+We compared three archived Qwen 3.8 27B responses with the current formatter on the same synthetic notes. The [offline evaluation](backend/scripts/evaluate_documentation.py) checks the observation list, including negation, then compares the rendered findings, impression and limitations. Both paths share the same renderer.
+
+| Example | Source observations | Preserved after validation | Rendered text matches rules |
+| --- | ---: | ---: | :---: |
+| A · Abbreviations and coordinated negation | 4 | 4 | Yes |
+| B · Left-sided findings | 3 | 3 | Yes |
+| C · Negative observations only | 3 | 3 | Yes |
+
+All 10 observations were preserved. The validated drafts matched the rule-based output in **3 of 3 cases**. We removed the provider dependency from reporting to avoid token charges and rate-limit failures for this workflow. This comparison covers three short examples. It does not establish clinical accuracy, time savings or equivalence on unrestricted notes.
+
+To reproduce without a provider key, run `python -m scripts.evaluate_documentation` from `backend/`. [Evaluation details and limitations](docs/phase4-reports.md) · [Archived outputs](backend/tests/fixtures/clinical-notes.json)
+
+## Phase 5 · Clinical Assistant
+
+Open a saved study in the signed-in workspace and select **Clinical Assistant → Study tools**. The public guest demo does not include this panel. Each button runs a read-only lookup on the application server without an LLM key.
+
+| Study tools | Compare previous study |
+|---|---|
+| ![Five saved-study lookups and optional question field](docs/screenshots/assistant-tools.png) | ![Simulated comparison with linked source IDs and score changes in percentage points](docs/screenshots/assistant-comparison.png) |
+
+- **Summarize findings** shows flagged scores and the saved review decision when available.
+- **Review near-threshold scores** lists scores within five percentage points of their stored cutoffs. Distance from a cutoff does not measure clinical certainty.
+- **Compare previous study** uses the latest earlier upload with the same patient ID and modality. To link a new upload, choose **Upload follow-up**, confirm the patient link and save to the worklist. The screenshots pair unrelated public samples under a synthetic ID to demonstrate navigation. Score changes cannot establish disease progression.
+- **Check saved notes** compares recognized terms and explicit negation with model flags. It skips location and severity and leaves unmentioned findings unknown.
+- **Model performance & limits** shows per-label counts from the [Phase 2.8 evaluation](docs/eval/phase28/adult/README.md). These numbers describe agreement with dataset labels.
+
+| Tablet · Thresholds | Mobile · Dark mode | Desktop · Evaluation |
+|---|---|---|
+| ![Score gaps on tablet](docs/screenshots/assistant-tablet.png) | ![Synthetic note and model disagreement on mobile](docs/screenshots/assistant-mobile.png) | ![Pneumonia sensitivity and specificity with denominators](docs/screenshots/assistant-metrics.png) |
+
+**Where the LLM fits.** Typing a question in Study tools sends the question and routing instructions to Groq. The [server](backend/app/services/assistant_tools.py) accepts one allowlisted tool with empty arguments, then retrieves the data itself. It does not send the lookup result back to Groq. The separate **Clinical chat** tab can send conversation history and study context, including notes. Use synthetic data only. Provider calls may incur charges.
+
+In a three-question smoke test, Groq selected the expected tool for thresholds, previous studies and notes (3/3). This small check covers routing only. [Automated tests](backend/tests/test_assistant_tools.py) also cover invalid tool calls and patient boundaries.
+
+## Phase 6 · AI Quality
+
+In the signed-in workspace, select **AI Quality** to inspect analysis success and latency, tool use, errors and reviewer feedback. Select **Override label** on a saved study to record an optional reason. The activity filter links saved decisions and report versions to their study.
+
+![AI Quality desktop dashboard with local test traffic and seeded decisions](docs/screenshots/quality.png)
+
+[Mobile dark mode](docs/screenshots/quality-mobile.png) · [Tablet](docs/screenshots/quality-tablet.png) · [Metric definitions and limitations](docs/quality.md)
+
+The screenshot shows local test requests, not production outcomes. Success means an HTTP 2xx analysis response. Review counts use the latest decision per saved study. Neither metric measures diagnostic accuracy.
+
+## Phase 7 · Access and readiness
+
+The optional private workspace gate covers the UI, API and uploads. It is disabled by default. The demo login alone does not protect data. Use synthetic data only. See the [deployment checklist](DEPLOY.md) before enabling private access. The readiness probe checks storage, schema and the frontend separately from model warmup.
+
 ## Inside the review workflow
 
 1. [Image inference](backend/app/services/inference_service.py) prepares the image and computes per-label scores with a pretrained DenseNet-121.
 2. [The review panel](src/components/shared/ClinicalReviewPanel.tsx) captures the reviewer’s decision and optional note.
-3. [The study service](backend/app/services/study_service.py) stores the decision separately from the original prediction.
+3. For saved workspace studies, [the study service](backend/app/services/study_service.py) stores the decision separately from the original prediction.
 
 [See the threshold decision](#threshold-decision) · [Inspect the evaluation data](docs/eval/nih_test_auroc.json) · [Explore API tests](backend/tests)
 
 ## Recent engineering work
+
+**Phase 2.8 · Model validation.** We retained the multi-source DenseNet-121 and its 0.5 operating points. On 2,109 adult NIH images, candidate thresholds raised mean sensitivity from 73.1% to 78.5% but lowered macro F1 from 0.202 to 0.180. The offline evaluation checks patient separation, duplicate inputs and sensitivity to image transformations. The separate four-class training script now selects checkpoints on validation patients and reserves the official test set for an explicit final run.
+
+[Read the evaluation](docs/eval/phase28/README.md) · [Compare adult results](docs/eval/phase28/adult/adult.csv) · [Inspect the threshold experiment](backend/scripts/compare_adult.py)
 
 | Phase | What changed | How to check locally |
 | --- | --- | --- |
@@ -49,11 +155,11 @@ These changes can be tested locally. The public demo may run an earlier revision
 
 ## Screenshots
 
-Captured locally with seeded examples and a synthetic phantom. Select a screenshot to inspect it at full size.
+Additional workspace views captured locally with seeded examples. Select a screenshot to inspect it at full size.
 
 | Dashboard and recent studies | Worklist and review details |
 | --- | --- |
-| [![Dashboard with five metrics, trends and finding distribution](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg) | [![Worklist with filters and a selected study](docs/screenshots/worklist.jpg)](docs/screenshots/worklist.jpg) |
+| [![Dashboard with a pending review queue and summary cards](docs/screenshots/queue.png)](docs/screenshots/queue.png) | [![Worklist with filters and a selected study](docs/screenshots/worklist.jpg)](docs/screenshots/worklist.jpg) |
 
 | X-ray upload | Mobile worklist |
 | --- | :---: |
@@ -67,7 +173,9 @@ flowchart LR
     API --> DB[("SQLite<br/>studies + reviews")]
     API --> Inference["Inference service<br/>TorchXRayVision DenseNet-121"]
     Inference --> GradCAM["Grad-CAM<br/>heatmap + focus badge"]
-    API --> Chat["Clinical Assistant"] --> Groq["Groq LLM API"]
+    API --> Chat["Clinical chat"] --> Groq["Groq LLM API"]
+    API --> Tools["Read-only study tools"]
+    Tools -. "Typed question routing only" .-> Groq
     API --> Guard["Demo guard<br/>rate limits · periodic reset"]
 ```
 
@@ -84,8 +192,8 @@ In production a single Docker container serves the API, uploaded images, and the
 [TorchXRayVision](https://github.com/mlmed/torchxrayvision) DenseNet-121 (`densenet121-res224-all`), pretrained on several public chest X-ray datasets.
 
 - **Multi-label output** matches the clinical reality that one X-ray can show several findings, and every NIH-14 class can be explained with its own Grad-CAM.
-- **Calibrated outputs:** TorchXRayVision normalizes each pathology so that 0.5 is its validation operating point, which gives a principled default threshold.
-- **CPU-friendly:** about 25 ms per image on a laptop, so the demo runs on a free-tier container.
+- **Operating-point scaling:** TorchXRayVision normalizes each pathology so that 0.5 is its validation operating point, which gives a principled default threshold.
+- **Runtime:** CPU inference on Railway. Upload, model warm-up and Grad-CAM add latency beyond the forward pass.
 
 ### Evaluation
 
@@ -116,9 +224,15 @@ cd backend && source .venv/bin/activate
 python scripts/eval_nih_auroc.py --archive /path/to/nih-archive --out ../docs/eval/nih_test_auroc.json
 ```
 
+### External evaluation
+
+[Phase 2.8 validation report](docs/eval/phase28/README.md) compares two frozen models on NIH samples and a separate pediatric pneumonia dataset. At the current threshold the multi-source model flagged only 67 of 390 pneumonia-positive external images. The report covers population differences, limitations and sensitivity to brightness changes.
+
+[Adult comparison](docs/eval/phase28/adult/README.md) · Lowering the pneumonia threshold found 9 more positive labels at the cost of 328 more false positives on a 2,109-image NIH subset. We kept the original settings for the demo.
+
 ### Threshold decision
 
-The product is a screening worklist: a missed finding is worse than an extra one a radiologist dismisses. I first auto-tuned per-pathology thresholds (`tune_pathology_thresholds.py`) to maximize exact label-set match. That pushed some cut-offs to 0.85–0.90 (Mass, Pneumonia, Hernia), and on a hand-built 600-image test set most disease images came back as "Normal". A screening tool that hides findings fails its main job, so I went back to the calibrated 0.5 operating point for every class (`backend/models/pathology_thresholds.json`).
+The product is a screening worklist: a missed finding is worse than an extra one a radiologist dismisses. I first auto-tuned per-pathology thresholds (`tune_pathology_thresholds.py`) to maximize exact label-set match. That pushed some cut-offs to 0.85–0.90 (Mass, Pneumonia, Hernia), and on a hand-built 600-image test set most disease images came back as "Normal". A screening tool that hides findings fails its main job, so I went back to the default 0.5 operating point for every class (`backend/models/pathology_thresholds.json`).
 
 The trade-off is visible in the table: sensitivity is high for most findings, but specificity is low for Infiltration, Mass, Nodule, and Fibrosis, so a typical abnormal image shows several positive findings. The UI handles this by ranking findings by score, using the top finding as the summary label, and requiring a human review before a study is final.
 
@@ -140,7 +254,7 @@ I also fine-tuned the same DenseNet backbone on NIH as a 4-class classifier (Nor
 
 ## Live demo
 
-Public demo on Railway, single Docker container: **https://mediscan-ai-production-d681.up.railway.app**
+[Open the guest demo](https://mediscan-ai-production-d681.up.railway.app/demo) or [sign in to the workspace](https://mediscan-ai-production-d681.up.railway.app/login).
 
 | | |
 |--|--|
@@ -150,7 +264,7 @@ Public demo on Railway, single Docker container: **https://mediscan-ai-productio
 
 **Notes**
 - The demo runs with `DEMO_MODE=true`: deleting studies and editing patient details are disabled, chat and uploads are rate-limited per visitor, and data resets to the seed studies every hour.
-- Free-tier cold start + first model load can take 1–3 minutes; later analyses are faster.
+- A cold start and the first model load can take 1–3 minutes; later analyses are faster.
 
 More detail: [DEPLOY.md](DEPLOY.md)
 
@@ -232,7 +346,7 @@ To redeploy or recreate:
 
 1. Connect the GitHub repo in [Railway](https://railway.app)
 2. Use the root `Dockerfile` (see `railway.toml`)
-3. Health check: `/api/health`
+3. Health check: `/api/ready`
 
 See [DEPLOY.md](DEPLOY.md) for Render, build-time login args, demo protection settings, volumes, and troubleshooting.
 

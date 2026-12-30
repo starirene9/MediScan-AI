@@ -16,6 +16,7 @@ class PathologyFinding(BaseModel):
     name: str
     score: float = Field(ge=0, le=1)
     positive: bool = False
+    threshold: float | None = Field(default=None, ge=0, le=1)
 
 
 class Prediction(BaseModel):
@@ -31,6 +32,7 @@ class ClinicalReview(BaseModel):
     decision: ReviewDecision
     finalLabel: FindingLabel
     note: str = ""
+    reason: Literal["False positive","Missed finding","Incorrect classification","Poor image quality","Other"] | None = None
     reviewedAt: datetime
 
 
@@ -80,6 +82,7 @@ class StudyReviewRequest(BaseModel):
     decision: ReviewDecision
     finalLabel: FindingLabel | None = None
     note: str = ""
+    reason: Literal["False positive","Missed finding","Incorrect classification","Poor image quality","Other"] | None = None
 
 
 class GradCamMeta(BaseModel):

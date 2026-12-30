@@ -6,6 +6,8 @@ BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
+    private_workspace: bool = False
+    workspace_password: str = ""
     app_name: str = "MediScan AI API"
     database_url: str = "sqlite:///./mediscan.db"
     cors_origins: str = "http://localhost:5173"

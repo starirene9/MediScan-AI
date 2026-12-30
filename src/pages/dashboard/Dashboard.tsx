@@ -8,7 +8,9 @@ import {
   Timeline,
 } from "@mui/icons-material";
 import { fetchStudiesData } from "../../features/studies/studies-slice";
-import { useEffect } from "react";
+import { findingText } from "../../locales/display";
+import { Tabs, Tab } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Box,
@@ -35,8 +37,15 @@ const Dashboard = () => {
   );
 
   const records = useSelector((state: RootState) => state.studies);
-  const recent = Object.values(records.studies)
-    .sort((a, b) => Date.parse(b.uploadedAt) - Date.parse(a.uploadedAt))
+  const [queue, setQueue] = useState(0);
+  const rows = Object.values(records.studies);
+  const recent = rows
+    .filter((s) => (queue === 0 ? !s.review : !!s.review))
+    .sort(
+      (a, b) =>
+        Date.parse(b.review?.reviewedAt || b.uploadedAt) -
+        Date.parse(a.review?.reviewedAt || a.uploadedAt),
+    )
     .slice(0, 3);
   const msg = (id: string) => intl.formatMessage({ id });
   useEffect(() => {
@@ -124,46 +133,37 @@ const Dashboard = () => {
             )}
       </Box>
 
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          gap: 1.5,
-          flex: "0 0 auto",
-          minHeight: 280,
-        }}
-      >
-        <Box
-          sx={{
-            flex: { xs: "1 0 310px", md: "1 1 58%" },
-            minWidth: 0,
-            minHeight: 280,
-          }}
-        >
-          <StudyTrendChart />
-        </Box>
-        <Box
-          sx={{
-            display: error ? "none" : "block",
-            flex: { xs: "1 0 340px", md: "1 1 38%" },
-            minWidth: 0,
-            minHeight: 280,
-          }}
-        >
-          {loading ? (
-            <Skeleton variant="rounded" height={280} />
-          ) : (
-            !error && <FindingDistribution />
-          )}
-        </Box>
-      </Box>
       <Paper sx={{ p: 1.5 }}>
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="subtitle1" fontWeight={700}>
-            {msg("recent")}
-          </Typography>
-          <Button component={Link} to="/studies">
-            {msg("all_studies")}
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+          flexWrap="wrap"
+        >
+          <Tabs
+            value={queue}
+            onChange={(_, v) => setQueue(v)}
+            variant="fullWidth"
+            aria-label={msg("studies_worklist")}
+            sx={{
+              width: { xs: "100%", sm: 390 },
+              "& .MuiTab-root": {
+                minWidth: 0,
+                px: 1,
+                textTransform: "none",
+                whiteSpace: "normal",
+                fontWeight: 650,
+              },
+            }}
+          >
+            <Tab label={msg("stat_pending_review")} />
+            <Tab label={msg("ui_reviewed")} />
+          </Tabs>
+          <Button
+            component={Link}
+            to={queue ? "/studies" : "/studies?status=pending"}
+          >
+            {msg(queue ? "all_studies" : "ui_pending")}
           </Button>
         </Box>
         {records.loading ? (
@@ -200,10 +200,13 @@ const Dashboard = () => {
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
                   {study.id} ·{" "}
-                  {intl.formatDate(study.uploadedAt, {
-                    month: "short",
-                    day: "numeric",
-                  })}
+                  {intl.formatDate(
+                    study.review?.reviewedAt || study.uploadedAt,
+                    {
+                      month: "short",
+                      day: "numeric",
+                    },
+                  )}
                 </Typography>
               </Box>
               <Typography
@@ -213,7 +216,7 @@ const Dashboard = () => {
                   gridColumn: { xs: "1 / -1", sm: 2 },
                 }}
               >
-                AI · {study.prediction.label.replace(/_/g, " ")} (
+                AI · {findingText(intl, study.prediction.label)} (
                 {Math.round(study.prediction.confidence * 100)}%)
               </Typography>
               <Chip
@@ -224,7 +227,7 @@ const Dashboard = () => {
                   study.review?.decision === "overridden"
                     ? intl.formatMessage(
                         { id: "review_badge_overridden" },
-                        { label: study.review.finalLabel },
+                        { label: findingText(intl, study.review.finalLabel) },
                       )
                     : msg(
                         study.review
@@ -238,6 +241,39 @@ const Dashboard = () => {
           ))
         )}
       </Paper>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: { xs: "column", md: "row" },
+          gap: 1.5,
+          flex: "0 0 auto",
+          minHeight: 280,
+        }}
+      >
+        <Box
+          sx={{
+            flex: { xs: "1 0 310px", md: "1 1 58%" },
+            minWidth: 0,
+            minHeight: 280,
+          }}
+        >
+          <StudyTrendChart />
+        </Box>
+        <Box
+          sx={{
+            display: error ? "none" : "block",
+            flex: { xs: "1 0 340px", md: "1 1 38%" },
+            minWidth: 0,
+            minHeight: 280,
+          }}
+        >
+          {loading ? (
+            <Skeleton variant="rounded" height={280} />
+          ) : (
+            !error && <FindingDistribution />
+          )}
+        </Box>
+      </Box>
     </Box>
   );
 };

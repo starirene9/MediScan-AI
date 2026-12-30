@@ -7,7 +7,7 @@ const Footer = () => {
   return (
     <footer
       className={`text-white pr-3 h-12 w-full flex items-center justify-between gap-3 fixed bottom-0 z-20 transition-all duration-300 ${
-        isOpen ? "pl-44" : "pl-22"
+        isOpen ? "pl-56" : "pl-22"
       }`}
       style={{ backgroundColor: "var(--color-footer)" }}
     >

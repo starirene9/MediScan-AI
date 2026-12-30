@@ -1,0 +1,33 @@
+[
+  [
+    ["Infiltration (51.62%)"],
+    "{\n  \"sentences\": [\n    \"The model flagged Infiltration (51.62%).\"\n  ],\n  \"impression\": \"Review the flagged findings against the original image.\"\n}"
+  ],
+  [
+    [
+      "Infiltration (59.36%)",
+      "Atelectasis (56.90%)",
+      "Effusion (52.90%)",
+      "Pleural Thickening (52.27%)",
+      "Nodule (52.25%)",
+      "Consolidation (51.93%)",
+      "Mass (51.66%)",
+      "Pneumothorax (51.29%)",
+      "Pneumonia (51.17%)",
+      "Fibrosis (50.99%)",
+      "Emphysema (50.04%)"
+    ],
+    "{\n  \"sentences\": [\n    \"The model flagged Infiltration (59.36%).\",\n    \"Model output highlighted Atelectasis (56.90%); Effusion (52.90%); Pleural Thickening (52.27%); Nodule (52.25%); Consolidation (51.93%); Mass (51.66%); Pneumothorax (51.29%); Pneumonia (51.17%); Fibrosis (50.99%); Emphysema (50.04%).\"\n  ],\n  \"impression\": \"The flagged findings require independent review.\"\n}"
+  ],
+  [
+    [
+      "Mass (54.49%)",
+      "Atelectasis (54.41%)",
+      "Nodule (53.28%)",
+      "Infiltration (52.01%)",
+      "Fibrosis (51.80%)",
+      "Pleural Thickening (50.10%)"
+    ],
+    "{\n  \"sentences\": [\n    \"The model flagged Mass (54.49%).\",\n    \"Model output highlighted Atelectasis (54.41%); Nodule (53.28%); Infiltration (52.01%); Fibrosis (51.80%); Pleural Thickening (50.10%).\"\n  ],\n  \"impression\": \"The flagged findings require independent review.\"\n}"
+  ]
+]

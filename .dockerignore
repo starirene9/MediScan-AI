@@ -21,3 +21,13 @@ backend/models/*.pt.bak
 !DEPLOY.md
 .cursor
 terminals
+
+**/*.parquet
+**/*.dicom
+**/*.dcm
+**/validation-data
+
+**/*.npz
+
+!public/samples/case-a.dcm
+!public/samples/CREDITS.md

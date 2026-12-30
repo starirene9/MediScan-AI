@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Tooltip } from "@mui/material";
+import Insights from "@mui/icons-material/Insights";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
@@ -29,6 +30,7 @@ const Nav = () => {
       icon: <CloudUploadIcon />,
       label: intl.formatMessage({ id: "upload_xray" }),
     },
+    { to: "/quality", icon: <Insights />, label: intl.formatMessage({id:"quality_title"}) },
   ];
 
   const isActive = (path: string) => {
@@ -39,7 +41,7 @@ const Nav = () => {
   return (
     <nav
       className={`text-white fixed left-0 top-16 h-[calc(100vh-4rem)] p-6 flex flex-col space-y-4 transition-all duration-300 z-50 ${
-        isOpen ? "w-44" : "w-22"
+        isOpen ? "w-56" : "w-22"
       }`}
       style={{ backgroundColor: "var(--color-nav)" }}
     >

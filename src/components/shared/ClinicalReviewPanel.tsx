@@ -12,6 +12,7 @@ import {
   Typography,
   Chip,
 } from "@mui/material";
+import { eventText } from "../../locales/display";
 import { useIntl } from "react-intl";
 import type { Study } from "../../types/study";
 import { acceptedReview, overrideDraft, overrideOptions } from "./reviewDraft";
@@ -22,8 +23,10 @@ interface ClinicalReviewPanelProps {
   /** Allow changing an existing Accept/Override decision. */
   allowChange?: boolean;
   hideTitle?: boolean;
+  onEditing?: (dirty: boolean) => void;
   onSubmit: (payload: {
     decision: "accepted" | "overridden";
+    reason?: string;
     finalLabel?: string;
     note?: string;
   }) => Promise<void> | void;
@@ -38,25 +41,38 @@ const ClinicalReviewPanel = ({
   allowChange = false,
   hideTitle = false,
   onSubmit,
+  onEditing,
 }: ClinicalReviewPanelProps) => {
   const intl = useIntl();
   const [editing, setEditing] = useState(false);
   const [mode, setMode] = useState<"idle" | "override">("idle");
   const [finalLabel, setFinalLabel] = useState(study.prediction.label);
+  const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    onEditing?.(mode === "override");
+  }, [mode, onEditing]);
   const review = study.review;
   const options = overrideOptions(study.prediction.label);
-  const canSave = options.some(label => label === finalLabel);
+  const canSave = options.some((label) => label === finalLabel);
 
   useEffect(() => {
     setEditing(false);
     setMode("idle");
+    setReason(study.review?.reason ?? "");
     setNote(study.review?.note ?? "");
     setFinalLabel(study.prediction.label);
     setError(null);
-  }, [study.id, study.review?.decision, study.review?.finalLabel, study.review?.note, study.prediction.label]);
+  }, [
+    study.id,
+    study.review?.decision,
+    study.review?.finalLabel,
+    study.review?.note,
+    study.review?.reason,
+    study.prediction.label,
+  ]);
 
   const handleAccept = async () => {
     setError(null);
@@ -65,7 +81,11 @@ const ClinicalReviewPanel = ({
       setEditing(false);
       setMode("idle");
     } catch (err) {
-      setError(err instanceof Error ? err.message : intl.formatMessage({ id: "review_failed" }));
+      setError(
+        err instanceof Error
+          ? err.message
+          : intl.formatMessage({ id: "review_failed" }),
+      );
     }
   };
 
@@ -79,12 +99,17 @@ const ClinicalReviewPanel = ({
       await onSubmit({
         decision: "overridden",
         finalLabel,
+        ...(reason ? { reason } : {}),
         note: note.trim(),
       });
       setEditing(false);
       setMode("idle");
     } catch (err) {
-      setError(err instanceof Error ? err.message : intl.formatMessage({ id: "review_failed" }));
+      setError(
+        err instanceof Error
+          ? err.message
+          : intl.formatMessage({ id: "review_failed" }),
+      );
     }
   };
 
@@ -95,7 +120,10 @@ const ClinicalReviewPanel = ({
     return (
       <Box>
         {!hideTitle && (
-          <Typography variant="subtitle1" sx={{ mb: 1.5, color: "var(--color-navy)" }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ mb: 1.5, color: "var(--color-navy)" }}
+          >
             {intl.formatMessage({ id: "clinical_review" })}
           </Typography>
         )}
@@ -105,12 +133,21 @@ const ClinicalReviewPanel = ({
           sx={{ mb: 1.5 }}
         >
           <Stack spacing={0.5}>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 1,
+                alignItems: "center",
+              }}
+            >
               <Chip
                 size="small"
                 color={isOverride ? "warning" : "success"}
                 label={intl.formatMessage({
-                  id: isOverride ? "review_decision_overridden" : "review_decision_accepted",
+                  id: isOverride
+                    ? "review_decision_overridden"
+                    : "review_decision_accepted",
                 })}
               />
               <Typography variant="body2">
@@ -123,6 +160,9 @@ const ClinicalReviewPanel = ({
                 </strong>
               </Typography>
             </Box>
+            {isOverride && review.reason && (
+              <Chip label={eventText(intl, review.reason)} size="small" />
+            )}
             {isOverride && (
               <Typography variant="body2" color="text.secondary">
                 {intl.formatMessage(
@@ -136,7 +176,7 @@ const ClinicalReviewPanel = ({
                       id: findingLabelId(review.finalLabel),
                       defaultMessage: review.finalLabel.replace(/_/g, " "),
                     }),
-                  }
+                  },
                 )}
               </Typography>
             )}
@@ -153,12 +193,17 @@ const ClinicalReviewPanel = ({
                     dateStyle: "medium",
                     timeStyle: "short",
                   }),
-                }
+                },
               )}
             </Typography>
           </Stack>
         </Alert>
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: allowChange ? 1 : 0 }}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          sx={{ mb: allowChange ? 1 : 0 }}
+        >
           {intl.formatMessage({ id: "review_ai_preserved" })}
         </Typography>
         {allowChange && (
@@ -183,7 +228,10 @@ const ClinicalReviewPanel = ({
   return (
     <Box>
       {!hideTitle && (
-        <Typography variant="subtitle1" sx={{ mb: 1, color: "var(--color-navy)" }}>
+        <Typography
+          variant="subtitle1"
+          sx={{ mb: 1, color: "var(--color-navy)" }}
+        >
           {intl.formatMessage({ id: "clinical_review" })}
         </Typography>
       )}
@@ -198,7 +246,11 @@ const ClinicalReviewPanel = ({
       )}
 
       {mode === "idle" ? (
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1} flexWrap="wrap">
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          flexWrap="wrap"
+        >
           <Button
             variant="contained"
             color="success"
@@ -247,18 +299,39 @@ const ClinicalReviewPanel = ({
               value={finalLabel}
               onChange={(e) => setFinalLabel(e.target.value)}
             >
-              {options.map(
-                (label) => (
-                  <MenuItem key={label} value={label}>
-                    {intl.formatMessage({
-                      id: findingLabelId(label),
-                      defaultMessage: label.replace(/_/g, " "),
-                    })}
-                  </MenuItem>
-                )
-              )}
+              {options.map((label) => (
+                <MenuItem key={label} value={label}>
+                  {intl.formatMessage({
+                    id: findingLabelId(label),
+                    defaultMessage: label.replace(/_/g, " "),
+                  })}
+                </MenuItem>
+              ))}
             </Select>
           </FormControl>
+          {study.id !== "demo" && (
+            <TextField
+              select
+              size="small"
+              disabled={submitting}
+              label={intl.formatMessage({ id: "quality_reason" })}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            >
+              <MenuItem value="">{eventText(intl, "Unspecified")}</MenuItem>
+              {[
+                "False positive",
+                "Missed finding",
+                "Incorrect classification",
+                "Poor image quality",
+                "Other",
+              ].map((r) => (
+                <MenuItem key={r} value={r}>
+                  {eventText(intl, r)}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
           <TextField
             size="small"
             disabled={submitting}

@@ -41,7 +41,7 @@ First start may take 1–2 minutes while the TorchXRayVision model loads.
 1. [render.com](https://render.com) → **New** → **Web Service** → connect GitHub repo.
 2. **Environment:** Docker
 3. **Dockerfile path:** `./Dockerfile`
-4. **Health check path:** `/api/health`
+4. **Health check path:** `/api/ready`
 5. Create service → use the `.onrender.com` URL.
 
 `render.yaml` in the repo can be used for blueprint deploys.
@@ -95,3 +95,15 @@ For a throwaway demo, ephemeral storage is usually fine.
 | Frontend | `npm run dev` (:5173) | built into image |
 | Backend | `uvicorn` (:8000) | same process, :8000 |
 | API proxy | Vite proxy | same origin, no proxy needed |
+
+## Phase 7 · Deployment checks and optional private access
+
+The browser login is a demo control. Its build-time credentials are visible to visitors. By default, the API, uploaded files and activity feed are public. Use synthetic data only.
+
+For a private single-workspace demonstration, set **PRIVATE_WORKSPACE=true** and supply **WORKSPACE_PASSWORD** at runtime through a secret store. Use a long random ASCII value, at least 16 characters. Never use a VITE variable for this password. Serve the frontend and API from the same HTTPS origin behind a trusted proxy that sets the correct forwarded scheme and host. Use the browser's HTTP Basic prompt with username **reviewer**, then the existing demo login. With private mode enabled and a missing or short password, readiness and workspace requests fail closed. Private access is independent of DEMO_MODE and its periodic reset.
+
+- GET /api/health reports process status and model warmup.
+- GET /api/ready verifies database schema access, temporary upload writes, the built index when served and basic private configuration. Both probes remain public. A cold model can still return ready.
+- Verify that anonymous requests to /api/studies, /api/quality and /uploads/ fail with 401 in private mode. Test an authenticated sample analysis separately before routing traffic.
+- Use a trusted ingress with request limits and sanitized forwarding headers. Shared Basic access provides neither individual user authorization nor a clinical audit log.
+- Before rollout, back up the database and uploads together. Startup adds a nullable override reason to existing SQLite studies and creates the event table. For rollback, restore the previous image and matched backup in an isolated environment before changing traffic.

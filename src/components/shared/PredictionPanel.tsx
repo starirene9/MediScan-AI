@@ -26,9 +26,16 @@ interface PredictionPanelProps {
 const findingLabelId = (name: string) =>
   `finding_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
 
+// Display aid only. The original server decision is authoritative.
+function thresholdGap(item: PathologyFinding) {
+  if (item.threshold == null) return null;
+  const gap = Math.round((item.score - item.threshold) * 10000) / 100;
+  return Math.abs(gap) <= 5 ? gap : null;
+}
 const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
   const intl = useIntl();
-  const percent = Math.round(finding.score * 100);
+  const percent = finding.score * 100;
+  const gap = thresholdGap(finding);
   const name = intl.formatMessage({
     id: findingLabelId(finding.name),
     defaultMessage: finding.name.replace(/_/g, " "),
@@ -69,9 +76,41 @@ const FindingRow = ({ finding }: { finding: PathologyFinding }) => {
           fontWeight={600}
           sx={{ flexShrink: 0 }}
         >
-          {percent}%
+          {intl.formatNumber(finding.score, {
+            style: "percent",
+            maximumFractionDigits: 2,
+          })}
         </Typography>
       </Box>
+      {finding.threshold != null && (
+        <Typography component="div" variant="caption" color="text.secondary">
+          {intl.formatMessage(
+            { id: "score_cutoff" },
+            {
+              cutoff: intl.formatNumber(finding.threshold, {
+                style: "percent",
+                maximumFractionDigits: 2,
+              }),
+            },
+          )}
+          {gap != null && (
+            <Box
+              component="span"
+              sx={{ ml: 1, fontWeight: 700, color: "warning.main" }}
+            >
+              {intl.formatMessage(
+                { id: "near_cutoff" },
+                {
+                  gap: intl.formatNumber(gap, {
+                    signDisplay: "exceptZero",
+                    maximumFractionDigits: 2,
+                  }),
+                },
+              )}
+            </Box>
+          )}
+        </Typography>
+      )}
       <LinearProgress
         aria-label={name}
         variant="determinate"
@@ -186,7 +225,10 @@ const PredictionPanel = ({
             {prediction.label.replace(/_/g, " ")}
           </Typography>
           <Typography variant="h6">
-            {(prediction.confidence * 100).toFixed(1)}%
+            {intl.formatNumber(prediction.confidence, {
+              style: "percent",
+              maximumFractionDigits: 2,
+            })}
           </Typography>
         </Box>
         <LinearProgress
@@ -196,7 +238,7 @@ const PredictionPanel = ({
           sx={{ my: 1, height: 7, borderRadius: 2 }}
         />
         <Typography variant="caption" color="text.secondary">
-          {intl.formatMessage({ id: "model_scores" })}
+          {intl.formatMessage({ id: "score_info" })}
           {findings.length === 14 && " · DenseNet-121 · NIH-14"}
         </Typography>
       </Box>
@@ -207,6 +249,16 @@ const PredictionPanel = ({
         )}
       </Typography>
 
+      {findings.some((f) => thresholdGap(f) != null) && (
+        <Typography
+          component="p"
+          variant="caption"
+          color="text.secondary"
+          sx={{ mb: 1 }}
+        >
+          {intl.formatMessage({ id: "cutoff_help" })}
+        </Typography>
+      )}
       {findings.length === 0 ? (
         <Typography variant="body2" color="text.secondary">
           {intl.formatMessage({ id: "no_nih_scores" })}

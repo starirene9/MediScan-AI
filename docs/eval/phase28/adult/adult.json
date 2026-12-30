@@ -1,0 +1,2306 @@
+{
+  "supplement_positives": 0,
+  "model": "densenet121-res224-all",
+  "external_revision": "78543292f8b01d5e0ed1d0e15dce71949f0657bb",
+  "seed": 285,
+  "baseline": 0.5,
+  "cutoffs": {
+    "Atelectasis": 0.28,
+    "Cardiomegaly": 0.17,
+    "Effusion": 0.23,
+    "Infiltration": 0.44,
+    "Mass": 0.49,
+    "Nodule": 0.36,
+    "Pneumonia": 0.5,
+    "Pneumothorax": 0.3,
+    "Consolidation": 0.47,
+    "Edema": 0.5,
+    "Emphysema": 0.5,
+    "Fibrosis": 0.5,
+    "Pleural_Thickening": 0.46,
+    "Hernia": 0.5
+  },
+  "repeated_inputs": {
+    "validation": 0,
+    "test": 0,
+    "external": 0
+  },
+  "validation": {
+    "n": 3000,
+    "macro": {
+      "before": {
+        "sensitivity": 0.6469872152813613,
+        "specificity": 0.7783594948603424,
+        "f1": 0.17684044495894824,
+        "auroc": 0.7993989247179355,
+        "balanced_accuracy": 0.7126733550708518,
+        "labels": 14
+      },
+      "after": {
+        "sensitivity": 0.7116218727763411,
+        "specificity": 0.7335971668664537,
+        "f1": 0.15918155851759505,
+        "auroc": 0.7993989247179355,
+        "balanced_accuracy": 0.7226095198213974,
+        "labels": 14
+      }
+    },
+    "labels": {
+      "Atelectasis": {
+        "before": {
+          "n": 3000,
+          "positives": 172,
+          "tp": 98,
+          "fp": 530,
+          "tn": 2298,
+          "fn": 74,
+          "auroc": 0.7861110654254794,
+          "average_precision": 0.19498185738027315,
+          "sensitivity": 0.5697674418604651,
+          "specificity": 0.8125884016973126,
+          "precision": 0.15605095541401273,
+          "f1": 0.245
+        },
+        "after": {
+          "n": 3000,
+          "positives": 172,
+          "tp": 129,
+          "fp": 898,
+          "tn": 1930,
+          "fn": 43,
+          "auroc": 0.7861110654254794,
+          "average_precision": 0.19498185738027315,
+          "sensitivity": 0.75,
+          "specificity": 0.6824611032531824,
+          "precision": 0.12560856864654332,
+          "f1": 0.2151793160967473
+        }
+      },
+      "Cardiomegaly": {
+        "before": {
+          "n": 3000,
+          "positives": 72,
+          "tp": 51,
+          "fp": 209,
+          "tn": 2719,
+          "fn": 21,
+          "auroc": 0.9255606785063752,
+          "average_precision": 0.3610798465793914,
+          "sensitivity": 0.7083333333333334,
+          "specificity": 0.9286202185792349,
+          "precision": 0.19615384615384615,
+          "f1": 0.3072289156626506
+        },
+        "after": {
+          "n": 3000,
+          "positives": 72,
+          "tp": 61,
+          "fp": 446,
+          "tn": 2482,
+          "fn": 11,
+          "auroc": 0.9255606785063752,
+          "average_precision": 0.3610798465793914,
+          "sensitivity": 0.8472222222222222,
+          "specificity": 0.8476775956284153,
+          "precision": 0.1203155818540434,
+          "f1": 0.21070811744386875
+        }
+      },
+      "Effusion": {
+        "before": {
+          "n": 3000,
+          "positives": 149,
+          "tp": 111,
+          "fp": 225,
+          "tn": 2626,
+          "fn": 38,
+          "auroc": 0.9156377486764329,
+          "average_precision": 0.4179065053253572,
+          "sensitivity": 0.7449664429530202,
+          "specificity": 0.9210803226937917,
+          "precision": 0.33035714285714285,
+          "f1": 0.4577319587628866
+        },
+        "after": {
+          "n": 3000,
+          "positives": 149,
+          "tp": 127,
+          "fp": 412,
+          "tn": 2439,
+          "fn": 22,
+          "auroc": 0.9156377486764329,
+          "average_precision": 0.4179065053253572,
+          "sensitivity": 0.8523489932885906,
+          "specificity": 0.8554893019992985,
+          "precision": 0.23562152133580705,
+          "f1": 0.3691860465116279
+        }
+      },
+      "Infiltration": {
+        "before": {
+          "n": 3000,
+          "positives": 384,
+          "tp": 318,
+          "fp": 1650,
+          "tn": 966,
+          "fn": 66,
+          "auroc": 0.6637285176159531,
+          "average_precision": 0.2587533876175627,
+          "sensitivity": 0.828125,
+          "specificity": 0.36926605504587157,
+          "precision": 0.16158536585365854,
+          "f1": 0.27040816326530615
+        },
+        "after": {
+          "n": 3000,
+          "positives": 384,
+          "tp": 346,
+          "fp": 1810,
+          "tn": 806,
+          "fn": 38,
+          "auroc": 0.6637285176159531,
+          "average_precision": 0.2587533876175627,
+          "sensitivity": 0.9010416666666666,
+          "specificity": 0.3081039755351682,
+          "precision": 0.16048237476808905,
+          "f1": 0.27244094488188975
+        }
+      },
+      "Mass": {
+        "before": {
+          "n": 3000,
+          "positives": 114,
+          "tp": 96,
+          "fp": 921,
+          "tn": 1965,
+          "fn": 18,
+          "auroc": 0.8475611238769134,
+          "average_precision": 0.31960178296280384,
+          "sensitivity": 0.8421052631578947,
+          "specificity": 0.6808731808731808,
+          "precision": 0.0943952802359882,
+          "f1": 0.16976127320954906
+        },
+        "after": {
+          "n": 3000,
+          "positives": 114,
+          "tp": 97,
+          "fp": 936,
+          "tn": 1950,
+          "fn": 17,
+          "auroc": 0.8475611238769134,
+          "average_precision": 0.31960178296280384,
+          "sensitivity": 0.8508771929824561,
+          "specificity": 0.6756756756756757,
+          "precision": 0.09390125847047434,
+          "f1": 0.16913687881429817
+        }
+      },
+      "Nodule": {
+        "before": {
+          "n": 3000,
+          "positives": 171,
+          "tp": 110,
+          "fp": 940,
+          "tn": 1889,
+          "fn": 61,
+          "auroc": 0.7298592894395763,
+          "average_precision": 0.21277848023655335,
+          "sensitivity": 0.6432748538011696,
+          "specificity": 0.6677271120537293,
+          "precision": 0.10476190476190476,
+          "f1": 0.18018018018018017
+        },
+        "after": {
+          "n": 3000,
+          "positives": 171,
+          "tp": 139,
+          "fp": 1369,
+          "tn": 1460,
+          "fn": 32,
+          "auroc": 0.7298592894395763,
+          "average_precision": 0.21277848023655335,
+          "sensitivity": 0.8128654970760234,
+          "specificity": 0.5160834217037823,
+          "precision": 0.09217506631299735,
+          "f1": 0.16557474687313878
+        }
+      },
+      "Pneumonia": {
+        "before": {
+          "n": 3000,
+          "positives": 17,
+          "tp": 2,
+          "fp": 82,
+          "tn": 2901,
+          "fn": 15,
+          "auroc": 0.6227642917710161,
+          "average_precision": 0.033442376041778805,
+          "sensitivity": 0.11764705882352941,
+          "specificity": 0.9725108950720751,
+          "precision": 0.023809523809523808,
+          "f1": 0.039603960396039604
+        },
+        "after": {
+          "n": 3000,
+          "positives": 17,
+          "tp": 2,
+          "fp": 82,
+          "tn": 2901,
+          "fn": 15,
+          "auroc": 0.6227642917710161,
+          "average_precision": 0.033442376041778805,
+          "sensitivity": 0.11764705882352941,
+          "specificity": 0.9725108950720751,
+          "precision": 0.023809523809523808,
+          "f1": 0.039603960396039604
+        }
+      },
+      "Pneumothorax": {
+        "before": {
+          "n": 3000,
+          "positives": 39,
+          "tp": 25,
+          "fp": 488,
+          "tn": 2473,
+          "fn": 14,
+          "auroc": 0.797426371894457,
+          "average_precision": 0.05184641508519048,
+          "sensitivity": 0.6410256410256411,
+          "specificity": 0.8351908139142181,
+          "precision": 0.04873294346978557,
+          "f1": 0.09057971014492754
+        },
+        "after": {
+          "n": 3000,
+          "positives": 39,
+          "tp": 31,
+          "fp": 802,
+          "tn": 2159,
+          "fn": 8,
+          "auroc": 0.797426371894457,
+          "average_precision": 0.05184641508519048,
+          "sensitivity": 0.7948717948717948,
+          "specificity": 0.729145558932793,
+          "precision": 0.03721488595438175,
+          "f1": 0.07110091743119266
+        }
+      },
+      "Consolidation": {
+        "before": {
+          "n": 3000,
+          "positives": 43,
+          "tp": 25,
+          "fp": 377,
+          "tn": 2580,
+          "fn": 18,
+          "auroc": 0.7723730053243781,
+          "average_precision": 0.0651863049605225,
+          "sensitivity": 0.5813953488372093,
+          "specificity": 0.8725059181602975,
+          "precision": 0.06218905472636816,
+          "f1": 0.11235955056179775
+        },
+        "after": {
+          "n": 3000,
+          "positives": 43,
+          "tp": 26,
+          "fp": 392,
+          "tn": 2565,
+          "fn": 17,
+          "auroc": 0.7723730053243781,
+          "average_precision": 0.0651863049605225,
+          "sensitivity": 0.6046511627906976,
+          "specificity": 0.8674332093337842,
+          "precision": 0.06220095693779904,
+          "f1": 0.11279826464208242
+        }
+      },
+      "Edema": {
+        "before": {
+          "n": 3000,
+          "positives": 19,
+          "tp": 6,
+          "fp": 51,
+          "tn": 2930,
+          "fn": 13,
+          "auroc": 0.9156764773389361,
+          "average_precision": 0.07197166977624873,
+          "sensitivity": 0.3157894736842105,
+          "specificity": 0.9828916470982891,
+          "precision": 0.10526315789473684,
+          "f1": 0.15789473684210525
+        },
+        "after": {
+          "n": 3000,
+          "positives": 19,
+          "tp": 6,
+          "fp": 51,
+          "tn": 2930,
+          "fn": 13,
+          "auroc": 0.9156764773389361,
+          "average_precision": 0.07197166977624873,
+          "sensitivity": 0.3157894736842105,
+          "specificity": 0.9828916470982891,
+          "precision": 0.10526315789473684,
+          "f1": 0.15789473684210525
+        }
+      },
+      "Emphysema": {
+        "before": {
+          "n": 3000,
+          "positives": 28,
+          "tp": 25,
+          "fp": 942,
+          "tn": 2030,
+          "fn": 3,
+          "auroc": 0.8485147087098635,
+          "average_precision": 0.04195720888199362,
+          "sensitivity": 0.8928571428571429,
+          "specificity": 0.6830417227456258,
+          "precision": 0.025853154084798345,
+          "f1": 0.05025125628140704
+        },
+        "after": {
+          "n": 3000,
+          "positives": 28,
+          "tp": 25,
+          "fp": 942,
+          "tn": 2030,
+          "fn": 3,
+          "auroc": 0.8485147087098635,
+          "average_precision": 0.04195720888199362,
+          "sensitivity": 0.8928571428571429,
+          "specificity": 0.6830417227456258,
+          "precision": 0.025853154084798345,
+          "f1": 0.05025125628140704
+        }
+      },
+      "Fibrosis": {
+        "before": {
+          "n": 3000,
+          "positives": 49,
+          "tp": 45,
+          "fp": 1773,
+          "tn": 1178,
+          "fn": 4,
+          "auroc": 0.7362291578779936,
+          "average_precision": 0.054228943212932416,
+          "sensitivity": 0.9183673469387755,
+          "specificity": 0.3991867163673331,
+          "precision": 0.024752475247524754,
+          "f1": 0.048205677557579006
+        },
+        "after": {
+          "n": 3000,
+          "positives": 49,
+          "tp": 45,
+          "fp": 1773,
+          "tn": 1178,
+          "fn": 4,
+          "auroc": 0.7362291578779936,
+          "average_precision": 0.054228943212932416,
+          "sensitivity": 0.9183673469387755,
+          "specificity": 0.3991867163673331,
+          "precision": 0.024752475247524754,
+          "f1": 0.048205677557579006
+        }
+      },
+      "Pleural_Thickening": {
+        "before": {
+          "n": 3000,
+          "positives": 80,
+          "tp": 47,
+          "fp": 629,
+          "tn": 2291,
+          "fn": 33,
+          "auroc": 0.7561130136986302,
+          "average_precision": 0.10308074513916728,
+          "sensitivity": 0.5875,
+          "specificity": 0.7845890410958904,
+          "precision": 0.0695266272189349,
+          "f1": 0.12433862433862433
+        },
+        "after": {
+          "n": 3000,
+          "positives": 80,
+          "tp": 51,
+          "fp": 690,
+          "tn": 2230,
+          "fn": 29,
+          "auroc": 0.7561130136986302,
+          "average_precision": 0.10308074513916728,
+          "sensitivity": 0.6375,
+          "specificity": 0.7636986301369864,
+          "precision": 0.06882591093117409,
+          "f1": 0.12423873325213154
+        }
+      },
+      "Hernia": {
+        "before": {
+          "n": 3000,
+          "positives": 9,
+          "tp": 6,
+          "fp": 39,
+          "tn": 2952,
+          "fn": 3,
+          "auroc": 0.8740294958950927,
+          "average_precision": 0.4389638269796579,
+          "sensitivity": 0.6666666666666666,
+          "specificity": 0.9869608826479438,
+          "precision": 0.13333333333333333,
+          "f1": 0.2222222222222222
+        },
+        "after": {
+          "n": 3000,
+          "positives": 9,
+          "tp": 6,
+          "fp": 39,
+          "tn": 2952,
+          "fn": 3,
+          "auroc": 0.8740294958950927,
+          "average_precision": 0.4389638269796579,
+          "sensitivity": 0.6666666666666666,
+          "specificity": 0.9869608826479438,
+          "precision": 0.13333333333333333,
+          "f1": 0.2222222222222222
+        }
+      }
+    }
+  },
+  "test": {
+    "n": 2109,
+    "macro": {
+      "before": {
+        "sensitivity": 0.7311118564933923,
+        "specificity": 0.7653684321148216,
+        "f1": 0.20154151240457782,
+        "auroc": 0.853116330057026,
+        "balanced_accuracy": 0.7482401443041069,
+        "labels": 14
+      },
+      "after": {
+        "sensitivity": 0.7847007105635797,
+        "specificity": 0.7255492008098221,
+        "f1": 0.17988196459580458,
+        "auroc": 0.853116330057026,
+        "balanced_accuracy": 0.7551249556867009,
+        "labels": 14
+      }
+    },
+    "labels": {
+      "Atelectasis": {
+        "before": {
+          "n": 2109,
+          "positives": 126,
+          "tp": 96,
+          "fp": 369,
+          "tn": 1614,
+          "fn": 30,
+          "auroc": 0.8689255497122366,
+          "average_precision": 0.33091938117842,
+          "sensitivity": 0.7619047619047619,
+          "specificity": 0.8139183055975794,
+          "precision": 0.2064516129032258,
+          "f1": 0.3248730964467005
+        },
+        "after": {
+          "n": 2109,
+          "positives": 126,
+          "tp": 109,
+          "fp": 556,
+          "tn": 1427,
+          "fn": 17,
+          "auroc": 0.8689255497122366,
+          "average_precision": 0.33091938117842,
+          "sensitivity": 0.8650793650793651,
+          "specificity": 0.7196167423096319,
+          "precision": 0.16390977443609023,
+          "f1": 0.27560050568900124
+        }
+      },
+      "Cardiomegaly": {
+        "before": {
+          "n": 2109,
+          "positives": 77,
+          "tp": 55,
+          "fp": 120,
+          "tn": 1912,
+          "fn": 22,
+          "auroc": 0.9378962572860211,
+          "average_precision": 0.4850705869029376,
+          "sensitivity": 0.7142857142857143,
+          "specificity": 0.9409448818897638,
+          "precision": 0.3142857142857143,
+          "f1": 0.4365079365079365
+        },
+        "after": {
+          "n": 2109,
+          "positives": 77,
+          "tp": 64,
+          "fp": 319,
+          "tn": 1713,
+          "fn": 13,
+          "auroc": 0.9378962572860211,
+          "average_precision": 0.4850705869029376,
+          "sensitivity": 0.8311688311688312,
+          "specificity": 0.843011811023622,
+          "precision": 0.1671018276762402,
+          "f1": 0.2782608695652174
+        }
+      },
+      "Effusion": {
+        "before": {
+          "n": 2109,
+          "positives": 129,
+          "tp": 101,
+          "fp": 220,
+          "tn": 1760,
+          "fn": 28,
+          "auroc": 0.9342925377809099,
+          "average_precision": 0.5147423268732155,
+          "sensitivity": 0.7829457364341085,
+          "specificity": 0.8888888888888888,
+          "precision": 0.3146417445482866,
+          "f1": 0.4488888888888889
+        },
+        "after": {
+          "n": 2109,
+          "positives": 129,
+          "tp": 117,
+          "fp": 348,
+          "tn": 1632,
+          "fn": 12,
+          "auroc": 0.9342925377809099,
+          "average_precision": 0.5147423268732155,
+          "sensitivity": 0.9069767441860465,
+          "specificity": 0.8242424242424242,
+          "precision": 0.25161290322580643,
+          "f1": 0.3939393939393939
+        }
+      },
+      "Infiltration": {
+        "before": {
+          "n": 2109,
+          "positives": 132,
+          "tp": 115,
+          "fp": 1676,
+          "tn": 301,
+          "fn": 17,
+          "auroc": 0.619426434297451,
+          "average_precision": 0.15196381361552486,
+          "sensitivity": 0.8712121212121212,
+          "specificity": 0.152250885179565,
+          "precision": 0.06420993858179788,
+          "f1": 0.11960478419136765
+        },
+        "after": {
+          "n": 2109,
+          "positives": 132,
+          "tp": 120,
+          "fp": 1769,
+          "tn": 208,
+          "fn": 12,
+          "auroc": 0.619426434297451,
+          "average_precision": 0.15196381361552486,
+          "sensitivity": 0.9090909090909091,
+          "specificity": 0.10520991401112798,
+          "precision": 0.06352567496029646,
+          "f1": 0.11875309252845126
+        }
+      },
+      "Mass": {
+        "before": {
+          "n": 2109,
+          "positives": 74,
+          "tp": 69,
+          "fp": 732,
+          "tn": 1303,
+          "fn": 5,
+          "auroc": 0.905976492462979,
+          "average_precision": 0.3548859629580184,
+          "sensitivity": 0.9324324324324325,
+          "specificity": 0.6402948402948403,
+          "precision": 0.08614232209737828,
+          "f1": 0.15771428571428572
+        },
+        "after": {
+          "n": 2109,
+          "positives": 74,
+          "tp": 69,
+          "fp": 743,
+          "tn": 1292,
+          "fn": 5,
+          "auroc": 0.905976492462979,
+          "average_precision": 0.3548859629580184,
+          "sensitivity": 0.9324324324324325,
+          "specificity": 0.634889434889435,
+          "precision": 0.08497536945812807,
+          "f1": 0.15575620767494355
+        }
+      },
+      "Nodule": {
+        "before": {
+          "n": 2109,
+          "positives": 92,
+          "tp": 76,
+          "fp": 665,
+          "tn": 1352,
+          "fn": 16,
+          "auroc": 0.8152658920911384,
+          "average_precision": 0.21198891141105558,
+          "sensitivity": 0.8260869565217391,
+          "specificity": 0.6703024293505205,
+          "precision": 0.10256410256410256,
+          "f1": 0.18247298919567828
+        },
+        "after": {
+          "n": 2109,
+          "positives": 92,
+          "tp": 83,
+          "fp": 913,
+          "tn": 1104,
+          "fn": 9,
+          "auroc": 0.8152658920911384,
+          "average_precision": 0.21198891141105558,
+          "sensitivity": 0.9021739130434783,
+          "specificity": 0.5473475458601884,
+          "precision": 0.08333333333333333,
+          "f1": 0.15257352941176472
+        }
+      },
+      "Pneumonia": {
+        "before": {
+          "n": 2109,
+          "positives": 25,
+          "tp": 10,
+          "fp": 113,
+          "tn": 1971,
+          "fn": 15,
+          "auroc": 0.8285220729366602,
+          "average_precision": 0.0662473187220475,
+          "sensitivity": 0.4,
+          "specificity": 0.9457773512476008,
+          "precision": 0.08130081300813008,
+          "f1": 0.13513513513513514
+        },
+        "after": {
+          "n": 2109,
+          "positives": 25,
+          "tp": 10,
+          "fp": 113,
+          "tn": 1971,
+          "fn": 15,
+          "auroc": 0.8285220729366602,
+          "average_precision": 0.0662473187220475,
+          "sensitivity": 0.4,
+          "specificity": 0.9457773512476008,
+          "precision": 0.08130081300813008,
+          "f1": 0.13513513513513514
+        }
+      },
+      "Pneumothorax": {
+        "before": {
+          "n": 2109,
+          "positives": 58,
+          "tp": 43,
+          "fp": 457,
+          "tn": 1594,
+          "fn": 15,
+          "auroc": 0.8409186435548681,
+          "average_precision": 0.10798844527858018,
+          "sensitivity": 0.7413793103448276,
+          "specificity": 0.7771818625060946,
+          "precision": 0.086,
+          "f1": 0.15412186379928317
+        },
+        "after": {
+          "n": 2109,
+          "positives": 58,
+          "tp": 52,
+          "fp": 667,
+          "tn": 1384,
+          "fn": 6,
+          "auroc": 0.8409186435548681,
+          "average_precision": 0.10798844527858018,
+          "sensitivity": 0.896551724137931,
+          "specificity": 0.6747927840078011,
+          "precision": 0.07232267037552156,
+          "f1": 0.13384813384813385
+        }
+      },
+      "Consolidation": {
+        "before": {
+          "n": 2109,
+          "positives": 42,
+          "tp": 29,
+          "fp": 393,
+          "tn": 1674,
+          "fn": 13,
+          "auroc": 0.8228741907987192,
+          "average_precision": 0.1512078895205746,
+          "sensitivity": 0.6904761904761905,
+          "specificity": 0.8098693759071117,
+          "precision": 0.06872037914691943,
+          "f1": 0.125
+        },
+        "after": {
+          "n": 2109,
+          "positives": 42,
+          "tp": 30,
+          "fp": 417,
+          "tn": 1650,
+          "fn": 12,
+          "auroc": 0.8228741907987192,
+          "average_precision": 0.1512078895205746,
+          "sensitivity": 0.7142857142857143,
+          "specificity": 0.7982583454281568,
+          "precision": 0.06711409395973154,
+          "f1": 0.12269938650306748
+        }
+      },
+      "Edema": {
+        "before": {
+          "n": 2109,
+          "positives": 30,
+          "tp": 13,
+          "fp": 83,
+          "tn": 1996,
+          "fn": 17,
+          "auroc": 0.8895622895622896,
+          "average_precision": 0.14848280690505103,
+          "sensitivity": 0.43333333333333335,
+          "specificity": 0.9600769600769601,
+          "precision": 0.13541666666666666,
+          "f1": 0.20634920634920634
+        },
+        "after": {
+          "n": 2109,
+          "positives": 30,
+          "tp": 13,
+          "fp": 83,
+          "tn": 1996,
+          "fn": 17,
+          "auroc": 0.8895622895622896,
+          "average_precision": 0.14848280690505103,
+          "sensitivity": 0.43333333333333335,
+          "specificity": 0.9600769600769601,
+          "precision": 0.13541666666666666,
+          "f1": 0.20634920634920634
+        }
+      },
+      "Emphysema": {
+        "before": {
+          "n": 2109,
+          "positives": 35,
+          "tp": 28,
+          "fp": 530,
+          "tn": 1544,
+          "fn": 7,
+          "auroc": 0.8756302521008403,
+          "average_precision": 0.16451981816707445,
+          "sensitivity": 0.8,
+          "specificity": 0.7444551591128254,
+          "precision": 0.05017921146953405,
+          "f1": 0.09443507588532883
+        },
+        "after": {
+          "n": 2109,
+          "positives": 35,
+          "tp": 28,
+          "fp": 530,
+          "tn": 1544,
+          "fn": 7,
+          "auroc": 0.8756302521008403,
+          "average_precision": 0.16451981816707445,
+          "sensitivity": 0.8,
+          "specificity": 0.7444551591128254,
+          "precision": 0.05017921146953405,
+          "f1": 0.09443507588532883
+        }
+      },
+      "Fibrosis": {
+        "before": {
+          "n": 2109,
+          "positives": 50,
+          "tp": 47,
+          "fp": 780,
+          "tn": 1279,
+          "fn": 3,
+          "auroc": 0.8504808159300631,
+          "average_precision": 0.12403035508391459,
+          "sensitivity": 0.94,
+          "specificity": 0.6211753278290433,
+          "precision": 0.056831922611850064,
+          "f1": 0.10718358038768529
+        },
+        "after": {
+          "n": 2109,
+          "positives": 50,
+          "tp": 47,
+          "fp": 780,
+          "tn": 1279,
+          "fn": 3,
+          "auroc": 0.8504808159300631,
+          "average_precision": 0.12403035508391459,
+          "sensitivity": 0.94,
+          "specificity": 0.6211753278290433,
+          "precision": 0.056831922611850064,
+          "f1": 0.10718358038768529
+        }
+      },
+      "Pleural_Thickening": {
+        "before": {
+          "n": 2109,
+          "positives": 53,
+          "tp": 34,
+          "fp": 464,
+          "tn": 1592,
+          "fn": 19,
+          "auroc": 0.8100267968577931,
+          "average_precision": 0.09972009275538841,
+          "sensitivity": 0.6415094339622641,
+          "specificity": 0.77431906614786,
+          "precision": 0.06827309236947791,
+          "f1": 0.12341197822141561
+        },
+        "after": {
+          "n": 2109,
+          "positives": 53,
+          "tp": 40,
+          "fp": 487,
+          "tn": 1569,
+          "fn": 13,
+          "auroc": 0.8100267968577931,
+          "average_precision": 0.09972009275538841,
+          "sensitivity": 0.7547169811320755,
+          "specificity": 0.7631322957198443,
+          "precision": 0.07590132827324478,
+          "f1": 0.13793103448275862
+        }
+      },
+      "Hernia": {
+        "before": {
+          "n": 2109,
+          "positives": 10,
+          "tp": 7,
+          "fp": 51,
+          "tn": 2048,
+          "fn": 3,
+          "auroc": 0.9438303954263936,
+          "average_precision": 0.5664249084249084,
+          "sensitivity": 0.7,
+          "specificity": 0.975702715578847,
+          "precision": 0.1206896551724138,
+          "f1": 0.20588235294117646
+        },
+        "after": {
+          "n": 2109,
+          "positives": 10,
+          "tp": 7,
+          "fp": 51,
+          "tn": 2048,
+          "fn": 3,
+          "auroc": 0.9438303954263936,
+          "average_precision": 0.5664249084249084,
+          "sensitivity": 0.7,
+          "specificity": 0.975702715578847,
+          "precision": 0.1206896551724138,
+          "f1": 0.20588235294117646
+        }
+      }
+    }
+  },
+  "balanced_accuracy_delta_ci": {
+    "valid": 1000,
+    "attempted": 1000,
+    "percentiles": [
+      0.0003858333412890237,
+      0.014094063763548896
+    ]
+  },
+  "subgroups": [
+    {
+      "n": 703,
+      "macro": {
+        "before": {
+          "sensitivity": 0.7951038401940781,
+          "specificity": 0.7459943188791739,
+          "f1": 0.23254044030892837,
+          "auroc": 0.8613275239805223,
+          "balanced_accuracy": 0.770549079536626,
+          "labels": 14
+        },
+        "after": {
+          "sensitivity": 0.8450887980074668,
+          "specificity": 0.7066720160509902,
+          "f1": 0.2142599362477233,
+          "auroc": 0.8613275239805223,
+          "balanced_accuracy": 0.7758804070292284,
+          "labels": 14
+        }
+      },
+      "labels": {
+        "Atelectasis": {
+          "before": {
+            "n": 703,
+            "positives": 53,
+            "tp": 48,
+            "fp": 130,
+            "tn": 520,
+            "fn": 5,
+            "auroc": 0.9047895500725689,
+            "average_precision": 0.3799024113938473,
+            "sensitivity": 0.9056603773584906,
+            "specificity": 0.8,
+            "precision": 0.2696629213483146,
+            "f1": 0.4155844155844156
+          },
+          "after": {
+            "n": 703,
+            "positives": 53,
+            "tp": 52,
+            "fp": 194,
+            "tn": 456,
+            "fn": 1,
+            "auroc": 0.9047895500725689,
+            "average_precision": 0.3799024113938473,
+            "sensitivity": 0.9811320754716981,
+            "specificity": 0.7015384615384616,
+            "precision": 0.21138211382113822,
+            "f1": 0.34782608695652173
+          }
+        },
+        "Cardiomegaly": {
+          "before": {
+            "n": 703,
+            "positives": 33,
+            "tp": 22,
+            "fp": 47,
+            "tn": 623,
+            "fn": 11,
+            "auroc": 0.9228855721393034,
+            "average_precision": 0.4936423719475311,
+            "sensitivity": 0.6666666666666666,
+            "specificity": 0.9298507462686567,
+            "precision": 0.3188405797101449,
+            "f1": 0.43137254901960786
+          },
+          "after": {
+            "n": 703,
+            "positives": 33,
+            "tp": 26,
+            "fp": 116,
+            "tn": 554,
+            "fn": 7,
+            "auroc": 0.9228855721393034,
+            "average_precision": 0.4936423719475311,
+            "sensitivity": 0.7878787878787878,
+            "specificity": 0.826865671641791,
+            "precision": 0.18309859154929578,
+            "f1": 0.29714285714285715
+          }
+        },
+        "Effusion": {
+          "before": {
+            "n": 703,
+            "positives": 46,
+            "tp": 37,
+            "fp": 98,
+            "tn": 559,
+            "fn": 9,
+            "auroc": 0.9316392032294355,
+            "average_precision": 0.5014021641526248,
+            "sensitivity": 0.8043478260869565,
+            "specificity": 0.8508371385083714,
+            "precision": 0.2740740740740741,
+            "f1": 0.4088397790055249
+          },
+          "after": {
+            "n": 703,
+            "positives": 46,
+            "tp": 44,
+            "fp": 135,
+            "tn": 522,
+            "fn": 2,
+            "auroc": 0.9316392032294355,
+            "average_precision": 0.5014021641526248,
+            "sensitivity": 0.9565217391304348,
+            "specificity": 0.7945205479452054,
+            "precision": 0.24581005586592178,
+            "f1": 0.39111111111111113
+          }
+        },
+        "Infiltration": {
+          "before": {
+            "n": 703,
+            "positives": 46,
+            "tp": 40,
+            "fp": 558,
+            "tn": 99,
+            "fn": 6,
+            "auroc": 0.6280193236714976,
+            "average_precision": 0.1974802495576607,
+            "sensitivity": 0.8695652173913043,
+            "specificity": 0.1506849315068493,
+            "precision": 0.06688963210702341,
+            "f1": 0.12422360248447205
+          },
+          "after": {
+            "n": 703,
+            "positives": 46,
+            "tp": 43,
+            "fp": 592,
+            "tn": 65,
+            "fn": 3,
+            "auroc": 0.6280193236714976,
+            "average_precision": 0.1974802495576607,
+            "sensitivity": 0.9347826086956522,
+            "specificity": 0.0989345509893455,
+            "precision": 0.06771653543307087,
+            "f1": 0.1262848751835536
+          }
+        },
+        "Mass": {
+          "before": {
+            "n": 703,
+            "positives": 25,
+            "tp": 24,
+            "fp": 266,
+            "tn": 412,
+            "fn": 1,
+            "auroc": 0.9357522123893806,
+            "average_precision": 0.4110022761798882,
+            "sensitivity": 0.96,
+            "specificity": 0.6076696165191741,
+            "precision": 0.08275862068965517,
+            "f1": 0.1523809523809524
+          },
+          "after": {
+            "n": 703,
+            "positives": 25,
+            "tp": 24,
+            "fp": 268,
+            "tn": 410,
+            "fn": 1,
+            "auroc": 0.9357522123893806,
+            "average_precision": 0.4110022761798882,
+            "sensitivity": 0.96,
+            "specificity": 0.6047197640117994,
+            "precision": 0.0821917808219178,
+            "f1": 0.15141955835962145
+          }
+        },
+        "Nodule": {
+          "before": {
+            "n": 703,
+            "positives": 28,
+            "tp": 21,
+            "fp": 249,
+            "tn": 426,
+            "fn": 7,
+            "auroc": 0.7896296296296297,
+            "average_precision": 0.2110973568730221,
+            "sensitivity": 0.75,
+            "specificity": 0.6311111111111111,
+            "precision": 0.07777777777777778,
+            "f1": 0.14093959731543623
+          },
+          "after": {
+            "n": 703,
+            "positives": 28,
+            "tp": 23,
+            "fp": 319,
+            "tn": 356,
+            "fn": 5,
+            "auroc": 0.7896296296296297,
+            "average_precision": 0.2110973568730221,
+            "sensitivity": 0.8214285714285714,
+            "specificity": 0.5274074074074074,
+            "precision": 0.06725146198830409,
+            "f1": 0.12432432432432433
+          }
+        },
+        "Pneumonia": {
+          "before": {
+            "n": 703,
+            "positives": 13,
+            "tp": 7,
+            "fp": 38,
+            "tn": 652,
+            "fn": 6,
+            "auroc": 0.8570791527313266,
+            "average_precision": 0.12794226505943126,
+            "sensitivity": 0.5384615384615384,
+            "specificity": 0.9449275362318841,
+            "precision": 0.15555555555555556,
+            "f1": 0.2413793103448276
+          },
+          "after": {
+            "n": 703,
+            "positives": 13,
+            "tp": 7,
+            "fp": 38,
+            "tn": 652,
+            "fn": 6,
+            "auroc": 0.8570791527313266,
+            "average_precision": 0.12794226505943126,
+            "sensitivity": 0.5384615384615384,
+            "specificity": 0.9449275362318841,
+            "precision": 0.15555555555555556,
+            "f1": 0.2413793103448276
+          }
+        },
+        "Pneumothorax": {
+          "before": {
+            "n": 703,
+            "positives": 18,
+            "tp": 16,
+            "fp": 171,
+            "tn": 514,
+            "fn": 2,
+            "auroc": 0.8876723438767234,
+            "average_precision": 0.11456686724698881,
+            "sensitivity": 0.8888888888888888,
+            "specificity": 0.7503649635036497,
+            "precision": 0.0855614973262032,
+            "f1": 0.15609756097560976
+          },
+          "after": {
+            "n": 703,
+            "positives": 18,
+            "tp": 18,
+            "fp": 250,
+            "tn": 435,
+            "fn": 0,
+            "auroc": 0.8876723438767234,
+            "average_precision": 0.11456686724698881,
+            "sensitivity": 1.0,
+            "specificity": 0.635036496350365,
+            "precision": 0.06716417910447761,
+            "f1": 0.1258741258741259
+          }
+        },
+        "Consolidation": {
+          "before": {
+            "n": 703,
+            "positives": 21,
+            "tp": 14,
+            "fp": 154,
+            "tn": 528,
+            "fn": 7,
+            "auroc": 0.8158078480659126,
+            "average_precision": 0.1571244638872909,
+            "sensitivity": 0.6666666666666666,
+            "specificity": 0.7741935483870968,
+            "precision": 0.08333333333333333,
+            "f1": 0.14814814814814814
+          },
+          "after": {
+            "n": 703,
+            "positives": 21,
+            "tp": 15,
+            "fp": 160,
+            "tn": 522,
+            "fn": 6,
+            "auroc": 0.8158078480659126,
+            "average_precision": 0.1571244638872909,
+            "sensitivity": 0.7142857142857143,
+            "specificity": 0.7653958944281525,
+            "precision": 0.08571428571428572,
+            "f1": 0.15306122448979592
+          }
+        },
+        "Edema": {
+          "before": {
+            "n": 703,
+            "positives": 13,
+            "tp": 9,
+            "fp": 32,
+            "tn": 658,
+            "fn": 4,
+            "auroc": 0.9376811594202898,
+            "average_precision": 0.3181293792934428,
+            "sensitivity": 0.6923076923076923,
+            "specificity": 0.9536231884057971,
+            "precision": 0.21951219512195122,
+            "f1": 0.3333333333333333
+          },
+          "after": {
+            "n": 703,
+            "positives": 13,
+            "tp": 9,
+            "fp": 32,
+            "tn": 658,
+            "fn": 4,
+            "auroc": 0.9376811594202898,
+            "average_precision": 0.3181293792934428,
+            "sensitivity": 0.6923076923076923,
+            "specificity": 0.9536231884057971,
+            "precision": 0.21951219512195122,
+            "f1": 0.3333333333333333
+          }
+        },
+        "Emphysema": {
+          "before": {
+            "n": 703,
+            "positives": 15,
+            "tp": 13,
+            "fp": 191,
+            "tn": 497,
+            "fn": 2,
+            "auroc": 0.8690891472868217,
+            "average_precision": 0.15962642434714544,
+            "sensitivity": 0.8666666666666667,
+            "specificity": 0.7223837209302325,
+            "precision": 0.06372549019607843,
+            "f1": 0.1187214611872146
+          },
+          "after": {
+            "n": 703,
+            "positives": 15,
+            "tp": 13,
+            "fp": 191,
+            "tn": 497,
+            "fn": 2,
+            "auroc": 0.8690891472868217,
+            "average_precision": 0.15962642434714544,
+            "sensitivity": 0.8666666666666667,
+            "specificity": 0.7223837209302325,
+            "precision": 0.06372549019607843,
+            "f1": 0.1187214611872146
+          }
+        },
+        "Fibrosis": {
+          "before": {
+            "n": 703,
+            "positives": 14,
+            "tp": 14,
+            "fp": 280,
+            "tn": 409,
+            "fn": 0,
+            "auroc": 0.8423180592991913,
+            "average_precision": 0.135569480338875,
+            "sensitivity": 1.0,
+            "specificity": 0.5936139332365747,
+            "precision": 0.047619047619047616,
+            "f1": 0.09090909090909091
+          },
+          "after": {
+            "n": 703,
+            "positives": 14,
+            "tp": 14,
+            "fp": 280,
+            "tn": 409,
+            "fn": 0,
+            "auroc": 0.8423180592991913,
+            "average_precision": 0.135569480338875,
+            "sensitivity": 1.0,
+            "specificity": 0.5936139332365747,
+            "precision": 0.047619047619047616,
+            "f1": 0.09090909090909091
+          }
+        },
+        "Pleural_Thickening": {
+          "before": {
+            "n": 703,
+            "positives": 18,
+            "tp": 13,
+            "fp": 169,
+            "tn": 516,
+            "fn": 5,
+            "auroc": 0.8004055150040551,
+            "average_precision": 0.08478357766023077,
+            "sensitivity": 0.7222222222222222,
+            "specificity": 0.7532846715328467,
+            "precision": 0.07142857142857142,
+            "f1": 0.13
+          },
+          "after": {
+            "n": 703,
+            "positives": 18,
+            "tp": 14,
+            "fp": 176,
+            "tn": 509,
+            "fn": 4,
+            "auroc": 0.8004055150040551,
+            "average_precision": 0.08478357766023077,
+            "sensitivity": 0.7777777777777778,
+            "specificity": 0.743065693430657,
+            "precision": 0.07368421052631578,
+            "f1": 0.1346153846153846
+          }
+        },
+        "Hernia": {
+          "before": {
+            "n": 703,
+            "positives": 5,
+            "tp": 4,
+            "fp": 13,
+            "tn": 685,
+            "fn": 1,
+            "auroc": 0.9358166189111747,
+            "average_precision": 0.6617090671885192,
+            "sensitivity": 0.8,
+            "specificity": 0.9813753581661891,
+            "precision": 0.23529411764705882,
+            "f1": 0.36363636363636365
+          },
+          "after": {
+            "n": 703,
+            "positives": 5,
+            "tp": 4,
+            "fp": 13,
+            "tn": 685,
+            "fn": 1,
+            "auroc": 0.9358166189111747,
+            "average_precision": 0.6617090671885192,
+            "sensitivity": 0.8,
+            "specificity": 0.9813753581661891,
+            "precision": 0.23529411764705882,
+            "f1": 0.36363636363636365
+          }
+        }
+      }
+    },
+    {
+      "n": 703,
+      "macro": {
+        "before": {
+          "sensitivity": 0.6821105100390586,
+          "specificity": 0.7779541305311631,
+          "f1": 0.18310218957118793,
+          "auroc": 0.8423889998681282,
+          "balanced_accuracy": 0.7300323202851109,
+          "labels": 14
+        },
+        "after": {
+          "sensitivity": 0.7514752772714411,
+          "specificity": 0.7371660617795766,
+          "f1": 0.16048780079893185,
+          "auroc": 0.8423889998681282,
+          "balanced_accuracy": 0.7443206695255089,
+          "labels": 14
+        }
+      },
+      "labels": {
+        "Atelectasis": {
+          "before": {
+            "n": 703,
+            "positives": 33,
+            "tp": 21,
+            "fp": 120,
+            "tn": 550,
+            "fn": 12,
+            "auroc": 0.810085933966531,
+            "average_precision": 0.2900863678035514,
+            "sensitivity": 0.6363636363636364,
+            "specificity": 0.8208955223880597,
+            "precision": 0.14893617021276595,
+            "f1": 0.2413793103448276
+          },
+          "after": {
+            "n": 703,
+            "positives": 33,
+            "tp": 24,
+            "fp": 187,
+            "tn": 483,
+            "fn": 9,
+            "auroc": 0.810085933966531,
+            "average_precision": 0.2900863678035514,
+            "sensitivity": 0.7272727272727273,
+            "specificity": 0.7208955223880597,
+            "precision": 0.11374407582938388,
+            "f1": 0.19672131147540983
+          }
+        },
+        "Cardiomegaly": {
+          "before": {
+            "n": 703,
+            "positives": 21,
+            "tp": 17,
+            "fp": 33,
+            "tn": 649,
+            "fn": 4,
+            "auroc": 0.9616673648931714,
+            "average_precision": 0.5163742086078763,
+            "sensitivity": 0.8095238095238095,
+            "specificity": 0.9516129032258065,
+            "precision": 0.34,
+            "f1": 0.4788732394366197
+          },
+          "after": {
+            "n": 703,
+            "positives": 21,
+            "tp": 20,
+            "fp": 104,
+            "tn": 578,
+            "fn": 1,
+            "auroc": 0.9616673648931714,
+            "average_precision": 0.5163742086078763,
+            "sensitivity": 0.9523809523809523,
+            "specificity": 0.8475073313782991,
+            "precision": 0.16129032258064516,
+            "f1": 0.27586206896551724
+          }
+        },
+        "Effusion": {
+          "before": {
+            "n": 703,
+            "positives": 43,
+            "tp": 27,
+            "fp": 57,
+            "tn": 603,
+            "fn": 16,
+            "auroc": 0.9115926708949965,
+            "average_precision": 0.37414947700959356,
+            "sensitivity": 0.627906976744186,
+            "specificity": 0.9136363636363637,
+            "precision": 0.32142857142857145,
+            "f1": 0.4251968503937008
+          },
+          "after": {
+            "n": 703,
+            "positives": 43,
+            "tp": 35,
+            "fp": 106,
+            "tn": 554,
+            "fn": 8,
+            "auroc": 0.9115926708949965,
+            "average_precision": 0.37414947700959356,
+            "sensitivity": 0.813953488372093,
+            "specificity": 0.8393939393939394,
+            "precision": 0.24822695035460993,
+            "f1": 0.3804347826086957
+          }
+        },
+        "Infiltration": {
+          "before": {
+            "n": 703,
+            "positives": 40,
+            "tp": 34,
+            "fp": 565,
+            "tn": 98,
+            "fn": 6,
+            "auroc": 0.5746983408748114,
+            "average_precision": 0.16242490541221918,
+            "sensitivity": 0.85,
+            "specificity": 0.1478129713423831,
+            "precision": 0.05676126878130217,
+            "f1": 0.10641627543035993
+          },
+          "after": {
+            "n": 703,
+            "positives": 40,
+            "tp": 35,
+            "fp": 592,
+            "tn": 71,
+            "fn": 5,
+            "auroc": 0.5746983408748114,
+            "average_precision": 0.16242490541221918,
+            "sensitivity": 0.875,
+            "specificity": 0.10708898944193061,
+            "precision": 0.05582137161084529,
+            "f1": 0.10494752623688156
+          }
+        },
+        "Mass": {
+          "before": {
+            "n": 703,
+            "positives": 19,
+            "tp": 19,
+            "fp": 240,
+            "tn": 444,
+            "fn": 0,
+            "auroc": 0.9243613419513697,
+            "average_precision": 0.285247709687132,
+            "sensitivity": 1.0,
+            "specificity": 0.6491228070175439,
+            "precision": 0.07335907335907337,
+            "f1": 0.1366906474820144
+          },
+          "after": {
+            "n": 703,
+            "positives": 19,
+            "tp": 19,
+            "fp": 245,
+            "tn": 439,
+            "fn": 0,
+            "auroc": 0.9243613419513697,
+            "average_precision": 0.285247709687132,
+            "sensitivity": 1.0,
+            "specificity": 0.6418128654970761,
+            "precision": 0.07196969696969698,
+            "f1": 0.13427561837455831
+          }
+        },
+        "Nodule": {
+          "before": {
+            "n": 703,
+            "positives": 35,
+            "tp": 31,
+            "fp": 198,
+            "tn": 470,
+            "fn": 4,
+            "auroc": 0.8566295979469633,
+            "average_precision": 0.2726862064315243,
+            "sensitivity": 0.8857142857142857,
+            "specificity": 0.7035928143712575,
+            "precision": 0.13537117903930132,
+            "f1": 0.23484848484848486
+          },
+          "after": {
+            "n": 703,
+            "positives": 35,
+            "tp": 34,
+            "fp": 288,
+            "tn": 380,
+            "fn": 1,
+            "auroc": 0.8566295979469633,
+            "average_precision": 0.2726862064315243,
+            "sensitivity": 0.9714285714285714,
+            "specificity": 0.5688622754491018,
+            "precision": 0.10559006211180125,
+            "f1": 0.19047619047619047
+          }
+        },
+        "Pneumonia": {
+          "before": {
+            "n": 703,
+            "positives": 3,
+            "tp": 1,
+            "fp": 36,
+            "tn": 664,
+            "fn": 2,
+            "auroc": 0.7333333333333333,
+            "average_precision": 0.03131560056651728,
+            "sensitivity": 0.3333333333333333,
+            "specificity": 0.9485714285714286,
+            "precision": 0.02702702702702703,
+            "f1": 0.05
+          },
+          "after": {
+            "n": 703,
+            "positives": 3,
+            "tp": 1,
+            "fp": 36,
+            "tn": 664,
+            "fn": 2,
+            "auroc": 0.7333333333333333,
+            "average_precision": 0.03131560056651728,
+            "sensitivity": 0.3333333333333333,
+            "specificity": 0.9485714285714286,
+            "precision": 0.02702702702702703,
+            "f1": 0.05
+          }
+        },
+        "Pneumothorax": {
+          "before": {
+            "n": 703,
+            "positives": 23,
+            "tp": 14,
+            "fp": 137,
+            "tn": 543,
+            "fn": 9,
+            "auroc": 0.7934782608695652,
+            "average_precision": 0.11228934620161297,
+            "sensitivity": 0.6086956521739131,
+            "specificity": 0.7985294117647059,
+            "precision": 0.09271523178807947,
+            "f1": 0.16091954022988506
+          },
+          "after": {
+            "n": 703,
+            "positives": 23,
+            "tp": 18,
+            "fp": 197,
+            "tn": 483,
+            "fn": 5,
+            "auroc": 0.7934782608695652,
+            "average_precision": 0.11228934620161297,
+            "sensitivity": 0.782608695652174,
+            "specificity": 0.7102941176470589,
+            "precision": 0.08372093023255814,
+            "f1": 0.15126050420168066
+          }
+        },
+        "Consolidation": {
+          "before": {
+            "n": 703,
+            "positives": 8,
+            "tp": 5,
+            "fp": 121,
+            "tn": 574,
+            "fn": 3,
+            "auroc": 0.8199640287769784,
+            "average_precision": 0.15664336664042178,
+            "sensitivity": 0.625,
+            "specificity": 0.8258992805755395,
+            "precision": 0.03968253968253968,
+            "f1": 0.07462686567164178
+          },
+          "after": {
+            "n": 703,
+            "positives": 8,
+            "tp": 5,
+            "fp": 129,
+            "tn": 566,
+            "fn": 3,
+            "auroc": 0.8199640287769784,
+            "average_precision": 0.15664336664042178,
+            "sensitivity": 0.625,
+            "specificity": 0.814388489208633,
+            "precision": 0.03731343283582089,
+            "f1": 0.07042253521126761
+          }
+        },
+        "Edema": {
+          "before": {
+            "n": 703,
+            "positives": 9,
+            "tp": 3,
+            "fp": 21,
+            "tn": 673,
+            "fn": 6,
+            "auroc": 0.8594300352225425,
+            "average_precision": 0.1515975879353343,
+            "sensitivity": 0.3333333333333333,
+            "specificity": 0.9697406340057637,
+            "precision": 0.125,
+            "f1": 0.18181818181818182
+          },
+          "after": {
+            "n": 703,
+            "positives": 9,
+            "tp": 3,
+            "fp": 21,
+            "tn": 673,
+            "fn": 6,
+            "auroc": 0.8594300352225425,
+            "average_precision": 0.1515975879353343,
+            "sensitivity": 0.3333333333333333,
+            "specificity": 0.9697406340057637,
+            "precision": 0.125,
+            "f1": 0.18181818181818182
+          }
+        },
+        "Emphysema": {
+          "before": {
+            "n": 703,
+            "positives": 13,
+            "tp": 9,
+            "fp": 163,
+            "tn": 527,
+            "fn": 4,
+            "auroc": 0.8620958751393534,
+            "average_precision": 0.2476415335675061,
+            "sensitivity": 0.6923076923076923,
+            "specificity": 0.763768115942029,
+            "precision": 0.05232558139534884,
+            "f1": 0.0972972972972973
+          },
+          "after": {
+            "n": 703,
+            "positives": 13,
+            "tp": 9,
+            "fp": 163,
+            "tn": 527,
+            "fn": 4,
+            "auroc": 0.8620958751393534,
+            "average_precision": 0.2476415335675061,
+            "sensitivity": 0.6923076923076923,
+            "specificity": 0.763768115942029,
+            "precision": 0.05232558139534884,
+            "f1": 0.0972972972972973
+          }
+        },
+        "Fibrosis": {
+          "before": {
+            "n": 703,
+            "positives": 19,
+            "tp": 18,
+            "fp": 242,
+            "tn": 442,
+            "fn": 1,
+            "auroc": 0.8665743305632503,
+            "average_precision": 0.19988873882699454,
+            "sensitivity": 0.9473684210526315,
+            "specificity": 0.6461988304093568,
+            "precision": 0.06923076923076923,
+            "f1": 0.12903225806451613
+          },
+          "after": {
+            "n": 703,
+            "positives": 19,
+            "tp": 18,
+            "fp": 242,
+            "tn": 442,
+            "fn": 1,
+            "auroc": 0.8665743305632503,
+            "average_precision": 0.19988873882699454,
+            "sensitivity": 0.9473684210526315,
+            "specificity": 0.6461988304093568,
+            "precision": 0.06923076923076923,
+            "f1": 0.12903225806451613
+          }
+        },
+        "Pleural_Thickening": {
+          "before": {
+            "n": 703,
+            "positives": 15,
+            "tp": 8,
+            "fp": 150,
+            "tn": 538,
+            "fn": 7,
+            "auroc": 0.8395348837209302,
+            "average_precision": 0.12383813109275149,
+            "sensitivity": 0.5333333333333333,
+            "specificity": 0.7819767441860465,
+            "precision": 0.05063291139240506,
+            "f1": 0.09248554913294797
+          },
+          "after": {
+            "n": 703,
+            "positives": 15,
+            "tp": 12,
+            "fp": 157,
+            "tn": 531,
+            "fn": 3,
+            "auroc": 0.8395348837209302,
+            "average_precision": 0.12383813109275149,
+            "sensitivity": 0.8,
+            "specificity": 0.7718023255813954,
+            "precision": 0.07100591715976332,
+            "f1": 0.13043478260869565
+          }
+        },
+        "Hernia": {
+          "before": {
+            "n": 703,
+            "positives": 3,
+            "tp": 2,
+            "fp": 21,
+            "tn": 679,
+            "fn": 1,
+            "auroc": 0.98,
+            "average_precision": 0.5782828282828283,
+            "sensitivity": 0.6666666666666666,
+            "specificity": 0.97,
+            "precision": 0.08695652173913043,
+            "f1": 0.15384615384615385
+          },
+          "after": {
+            "n": 703,
+            "positives": 3,
+            "tp": 2,
+            "fp": 21,
+            "tn": 679,
+            "fn": 1,
+            "auroc": 0.98,
+            "average_precision": 0.5782828282828283,
+            "sensitivity": 0.6666666666666666,
+            "specificity": 0.97,
+            "precision": 0.08695652173913043,
+            "f1": 0.15384615384615385
+          }
+        }
+      }
+    },
+    {
+      "n": 703,
+      "macro": {
+        "before": {
+          "sensitivity": 0.689418861959115,
+          "specificity": 0.7721142651301991,
+          "f1": 0.18125298152370234,
+          "auroc": 0.848225774133392,
+          "balanced_accuracy": 0.730766563544657,
+          "labels": 14
+        },
+        "after": {
+          "sensitivity": 0.7307854160770139,
+          "specificity": 0.7327600002857115,
+          "f1": 0.1564893266614598,
+          "auroc": 0.848225774133392,
+          "balanced_accuracy": 0.7317727081813628,
+          "labels": 14
+        }
+      },
+      "labels": {
+        "Atelectasis": {
+          "before": {
+            "n": 703,
+            "positives": 40,
+            "tp": 27,
+            "fp": 119,
+            "tn": 544,
+            "fn": 13,
+            "auroc": 0.8643665158371041,
+            "average_precision": 0.363223162970289,
+            "sensitivity": 0.675,
+            "specificity": 0.8205128205128205,
+            "precision": 0.18493150684931506,
+            "f1": 0.2903225806451613
+          },
+          "after": {
+            "n": 703,
+            "positives": 40,
+            "tp": 33,
+            "fp": 175,
+            "tn": 488,
+            "fn": 7,
+            "auroc": 0.8643665158371041,
+            "average_precision": 0.363223162970289,
+            "sensitivity": 0.825,
+            "specificity": 0.7360482654600302,
+            "precision": 0.15865384615384615,
+            "f1": 0.2661290322580645
+          }
+        },
+        "Cardiomegaly": {
+          "before": {
+            "n": 703,
+            "positives": 23,
+            "tp": 16,
+            "fp": 40,
+            "tn": 640,
+            "fn": 7,
+            "auroc": 0.9367007672634271,
+            "average_precision": 0.49696380812449126,
+            "sensitivity": 0.6956521739130435,
+            "specificity": 0.9411764705882353,
+            "precision": 0.2857142857142857,
+            "f1": 0.4050632911392405
+          },
+          "after": {
+            "n": 703,
+            "positives": 23,
+            "tp": 18,
+            "fp": 99,
+            "tn": 581,
+            "fn": 5,
+            "auroc": 0.9367007672634271,
+            "average_precision": 0.49696380812449126,
+            "sensitivity": 0.782608695652174,
+            "specificity": 0.8544117647058823,
+            "precision": 0.15384615384615385,
+            "f1": 0.2571428571428571
+          }
+        },
+        "Effusion": {
+          "before": {
+            "n": 703,
+            "positives": 40,
+            "tp": 37,
+            "fp": 65,
+            "tn": 598,
+            "fn": 3,
+            "auroc": 0.9631975867269985,
+            "average_precision": 0.7607456699979445,
+            "sensitivity": 0.925,
+            "specificity": 0.9019607843137255,
+            "precision": 0.3627450980392157,
+            "f1": 0.5211267605633803
+          },
+          "after": {
+            "n": 703,
+            "positives": 40,
+            "tp": 38,
+            "fp": 107,
+            "tn": 556,
+            "fn": 2,
+            "auroc": 0.9631975867269985,
+            "average_precision": 0.7607456699979445,
+            "sensitivity": 0.95,
+            "specificity": 0.8386123680241327,
+            "precision": 0.2620689655172414,
+            "f1": 0.41081081081081083
+          }
+        },
+        "Infiltration": {
+          "before": {
+            "n": 703,
+            "positives": 46,
+            "tp": 41,
+            "fp": 553,
+            "tn": 104,
+            "fn": 5,
+            "auroc": 0.6474091721262656,
+            "average_precision": 0.1624919973414061,
+            "sensitivity": 0.8913043478260869,
+            "specificity": 0.1582952815829528,
+            "precision": 0.06902356902356903,
+            "f1": 0.128125
+          },
+          "after": {
+            "n": 703,
+            "positives": 46,
+            "tp": 42,
+            "fp": 585,
+            "tn": 72,
+            "fn": 4,
+            "auroc": 0.6474091721262656,
+            "average_precision": 0.1624919973414061,
+            "sensitivity": 0.9130434782608695,
+            "specificity": 0.1095890410958904,
+            "precision": 0.06698564593301436,
+            "f1": 0.12481426448736999
+          }
+        },
+        "Mass": {
+          "before": {
+            "n": 703,
+            "positives": 30,
+            "tp": 26,
+            "fp": 226,
+            "tn": 447,
+            "fn": 4,
+            "auroc": 0.8764239722634968,
+            "average_precision": 0.4031803149641591,
+            "sensitivity": 0.8666666666666667,
+            "specificity": 0.6641901931649331,
+            "precision": 0.10317460317460317,
+            "f1": 0.18439716312056736
+          },
+          "after": {
+            "n": 703,
+            "positives": 30,
+            "tp": 26,
+            "fp": 230,
+            "tn": 443,
+            "fn": 4,
+            "auroc": 0.8764239722634968,
+            "average_precision": 0.4031803149641591,
+            "sensitivity": 0.8666666666666667,
+            "specificity": 0.6582466567607727,
+            "precision": 0.1015625,
+            "f1": 0.18181818181818182
+          }
+        },
+        "Nodule": {
+          "before": {
+            "n": 703,
+            "positives": 29,
+            "tp": 24,
+            "fp": 218,
+            "tn": 456,
+            "fn": 5,
+            "auroc": 0.8005730072649135,
+            "average_precision": 0.1823236748609559,
+            "sensitivity": 0.8275862068965517,
+            "specificity": 0.6765578635014837,
+            "precision": 0.09917355371900827,
+            "f1": 0.17712177121771217
+          },
+          "after": {
+            "n": 703,
+            "positives": 29,
+            "tp": 26,
+            "fp": 306,
+            "tn": 368,
+            "fn": 3,
+            "auroc": 0.8005730072649135,
+            "average_precision": 0.1823236748609559,
+            "sensitivity": 0.896551724137931,
+            "specificity": 0.5459940652818991,
+            "precision": 0.0783132530120482,
+            "f1": 0.1440443213296399
+          }
+        },
+        "Pneumonia": {
+          "before": {
+            "n": 703,
+            "positives": 9,
+            "tp": 2,
+            "fp": 39,
+            "tn": 655,
+            "fn": 7,
+            "auroc": 0.8110790906179955,
+            "average_precision": 0.051899812630421434,
+            "sensitivity": 0.2222222222222222,
+            "specificity": 0.9438040345821326,
+            "precision": 0.04878048780487805,
+            "f1": 0.08
+          },
+          "after": {
+            "n": 703,
+            "positives": 9,
+            "tp": 2,
+            "fp": 39,
+            "tn": 655,
+            "fn": 7,
+            "auroc": 0.8110790906179955,
+            "average_precision": 0.051899812630421434,
+            "sensitivity": 0.2222222222222222,
+            "specificity": 0.9438040345821326,
+            "precision": 0.04878048780487805,
+            "f1": 0.08
+          }
+        },
+        "Pneumothorax": {
+          "before": {
+            "n": 703,
+            "positives": 17,
+            "tp": 13,
+            "fp": 149,
+            "tn": 537,
+            "fn": 4,
+            "auroc": 0.8631452581032413,
+            "average_precision": 0.13107056910625933,
+            "sensitivity": 0.7647058823529411,
+            "specificity": 0.782798833819242,
+            "precision": 0.08024691358024691,
+            "f1": 0.1452513966480447
+          },
+          "after": {
+            "n": 703,
+            "positives": 17,
+            "tp": 16,
+            "fp": 220,
+            "tn": 466,
+            "fn": 1,
+            "auroc": 0.8631452581032413,
+            "average_precision": 0.13107056910625933,
+            "sensitivity": 0.9411764705882353,
+            "specificity": 0.6793002915451894,
+            "precision": 0.06779661016949153,
+            "f1": 0.12648221343873517
+          }
+        },
+        "Consolidation": {
+          "before": {
+            "n": 703,
+            "positives": 13,
+            "tp": 10,
+            "fp": 118,
+            "tn": 572,
+            "fn": 3,
+            "auroc": 0.8168338907469342,
+            "average_precision": 0.21081880753362076,
+            "sensitivity": 0.7692307692307693,
+            "specificity": 0.8289855072463768,
+            "precision": 0.078125,
+            "f1": 0.14184397163120568
+          },
+          "after": {
+            "n": 703,
+            "positives": 13,
+            "tp": 10,
+            "fp": 128,
+            "tn": 562,
+            "fn": 3,
+            "auroc": 0.8168338907469342,
+            "average_precision": 0.21081880753362076,
+            "sensitivity": 0.7692307692307693,
+            "specificity": 0.8144927536231884,
+            "precision": 0.07246376811594203,
+            "f1": 0.13245033112582782
+          }
+        },
+        "Edema": {
+          "before": {
+            "n": 703,
+            "positives": 8,
+            "tp": 1,
+            "fp": 30,
+            "tn": 665,
+            "fn": 7,
+            "auroc": 0.8388489208633093,
+            "average_precision": 0.06390586694482868,
+            "sensitivity": 0.125,
+            "specificity": 0.9568345323741008,
+            "precision": 0.03225806451612903,
+            "f1": 0.05128205128205128
+          },
+          "after": {
+            "n": 703,
+            "positives": 8,
+            "tp": 1,
+            "fp": 30,
+            "tn": 665,
+            "fn": 7,
+            "auroc": 0.8388489208633093,
+            "average_precision": 0.06390586694482868,
+            "sensitivity": 0.125,
+            "specificity": 0.9568345323741008,
+            "precision": 0.03225806451612903,
+            "f1": 0.05128205128205128
+          }
+        },
+        "Emphysema": {
+          "before": {
+            "n": 703,
+            "positives": 7,
+            "tp": 6,
+            "fp": 176,
+            "tn": 520,
+            "fn": 1,
+            "auroc": 0.9133825944170771,
+            "average_precision": 0.13183465280239473,
+            "sensitivity": 0.8571428571428571,
+            "specificity": 0.7471264367816092,
+            "precision": 0.03296703296703297,
+            "f1": 0.06349206349206349
+          },
+          "after": {
+            "n": 703,
+            "positives": 7,
+            "tp": 6,
+            "fp": 176,
+            "tn": 520,
+            "fn": 1,
+            "auroc": 0.9133825944170771,
+            "average_precision": 0.13183465280239473,
+            "sensitivity": 0.8571428571428571,
+            "specificity": 0.7471264367816092,
+            "precision": 0.03296703296703297,
+            "f1": 0.06349206349206349
+          }
+        },
+        "Fibrosis": {
+          "before": {
+            "n": 703,
+            "positives": 17,
+            "tp": 15,
+            "fp": 258,
+            "tn": 428,
+            "fn": 2,
+            "auroc": 0.841193620305265,
+            "average_precision": 0.0977191354984448,
+            "sensitivity": 0.8823529411764706,
+            "specificity": 0.6239067055393586,
+            "precision": 0.054945054945054944,
+            "f1": 0.10344827586206896
+          },
+          "after": {
+            "n": 703,
+            "positives": 17,
+            "tp": 15,
+            "fp": 258,
+            "tn": 428,
+            "fn": 2,
+            "auroc": 0.841193620305265,
+            "average_precision": 0.0977191354984448,
+            "sensitivity": 0.8823529411764706,
+            "specificity": 0.6239067055393586,
+            "precision": 0.054945054945054944,
+            "f1": 0.10344827586206896
+          }
+        },
+        "Pleural_Thickening": {
+          "before": {
+            "n": 703,
+            "positives": 20,
+            "tp": 13,
+            "fp": 145,
+            "tn": 538,
+            "fn": 7,
+            "auroc": 0.7975841874084919,
+            "average_precision": 0.14040705307215434,
+            "sensitivity": 0.65,
+            "specificity": 0.787701317715959,
+            "precision": 0.08227848101265822,
+            "f1": 0.14606741573033707
+          },
+          "after": {
+            "n": 703,
+            "positives": 20,
+            "tp": 14,
+            "fp": 154,
+            "tn": 529,
+            "fn": 6,
+            "auroc": 0.7975841874084919,
+            "average_precision": 0.14040705307215434,
+            "sensitivity": 0.7,
+            "specificity": 0.7745241581259151,
+            "precision": 0.08333333333333333,
+            "f1": 0.14893617021276595
+          }
+        },
+        "Hernia": {
+          "before": {
+            "n": 703,
+            "positives": 2,
+            "tp": 1,
+            "fp": 17,
+            "tn": 684,
+            "fn": 1,
+            "auroc": 0.9044222539229672,
+            "average_precision": 0.5073529411764706,
+            "sensitivity": 0.5,
+            "specificity": 0.9757489300998573,
+            "precision": 0.05555555555555555,
+            "f1": 0.1
+          },
+          "after": {
+            "n": 703,
+            "positives": 2,
+            "tp": 1,
+            "fp": 17,
+            "tn": 684,
+            "fn": 1,
+            "auroc": 0.9044222539229672,
+            "average_precision": 0.5073529411764706,
+            "sensitivity": 0.5,
+            "specificity": 0.9757489300998573,
+            "precision": 0.05555555555555555,
+            "f1": 0.1
+          }
+        }
+      }
+    }
+  ],
+  "external": {
+    "n": 185,
+    "macro": {
+      "before": {
+        "sensitivity": 0.42134831460674155,
+        "specificity": 0.8571428571428571,
+        "f1": 0.5905511811023622,
+        "auroc": 0.6179775280898876,
+        "balanced_accuracy": 0.6392455858747993,
+        "labels": 1
+      },
+      "after": {
+        "sensitivity": 0.42134831460674155,
+        "specificity": 0.8571428571428571,
+        "f1": 0.5905511811023622,
+        "auroc": 0.6179775280898876,
+        "balanced_accuracy": 0.6392455858747993,
+        "labels": 1
+      }
+    },
+    "labels": {
+      "Pneumonia": {
+        "before": {
+          "n": 185,
+          "positives": 178,
+          "tp": 75,
+          "fp": 1,
+          "tn": 6,
+          "fn": 103,
+          "auroc": 0.6179775280898876,
+          "average_precision": 0.9804336648832858,
+          "sensitivity": 0.42134831460674155,
+          "specificity": 0.8571428571428571,
+          "precision": 0.9868421052631579,
+          "f1": 0.5905511811023622
+        },
+        "after": {
+          "n": 185,
+          "positives": 178,
+          "tp": 75,
+          "fp": 1,
+          "tn": 6,
+          "fn": 103,
+          "auroc": 0.6179775280898876,
+          "average_precision": 0.9804336648832858,
+          "sensitivity": 0.42134831460674155,
+          "specificity": 0.8571428571428571,
+          "precision": 0.9868421052631579,
+          "f1": 0.5905511811023622
+        }
+      }
+    }
+  }
+}

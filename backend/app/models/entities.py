@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -30,3 +30,17 @@ class StudyEntity(Base):
     final_label: Mapped[str | None] = mapped_column(String(64), nullable=True)
     review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    reports: Mapped[str | None] = mapped_column(Text, nullable=True)
+    override_reason: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+
+class QualityEvent(Base):
+    __tablename__ = "quality_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime,default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+    study: Mapped[str | None] = mapped_column(String(32),index=True)
+    kind: Mapped[str] = mapped_column(String(48))
+    detail: Mapped[str] = mapped_column(String(64), default="")
+    status: Mapped[int] = mapped_column(default=200)
+    ms: Mapped[int] = mapped_column(default=0)
+    model: Mapped[str] = mapped_column(String(120),default="")

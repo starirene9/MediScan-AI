@@ -9,6 +9,7 @@ export interface PathologyFinding {
   name: string;
   score: number;
   positive: boolean;
+  threshold?: number | null;
 }
 
 export interface Prediction {
@@ -19,6 +20,7 @@ export interface Prediction {
 }
 
 export interface ClinicalReview {
+  reason?: string | null;
   decision: ReviewDecision;
   finalLabel: FindingLabel;
   note: string;
