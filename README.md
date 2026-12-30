@@ -1,12 +1,36 @@
 ![MediScan AI — Chest X-ray review](assets/cover.svg)
 
-<p align="center"><a href="https://mediscan-ai-production-d681.up.railway.app/demo"><strong>Open demo</strong></a> &nbsp; · &nbsp; <a href="#evaluation">Model evaluation</a> &nbsp; · &nbsp; <a href="#local-development">Run locally</a></p>
-
 **React · TypeScript · FastAPI · PyTorch · Docker**
 
-MediScan AI puts a model’s findings and a reviewer’s decision side by side. Open a study, inspect the Grad-CAM overlay and accept or change the primary finding. The original prediction stays available for comparison.
+MediScan AI is a chest X-ray review prototype. Inspect a model's findings, compare them with notes and record a review while preserving the original prediction.
 
-**[Run an interactive analysis](https://mediscan-ai-production-d681.up.railway.app/demo)** without an account or upload. Choose a case, run inference, compare the X-ray with Grad-CAM and accept or override the model's suggestion. Use **Try another case** to clear the current review. Never upload personal medical records.
+**[Full video · 1 min 27 sec · MP4](https://raw.githubusercontent.com/starirene9/MediScan-AI/main/docs/media/review-workflow.mp4)** &nbsp; · &nbsp; **[Try the guest demo](https://mediscan-ai-production-d681.up.railway.app/demo)** &nbsp; · &nbsp; [Screen guide](#workspace-tour) &nbsp; · &nbsp; [Model evaluation](#evaluation)
+
+No sign-in is needed for the video or guest demo. The preview below loops through the workspace. Select it to open or download the full recording with English captions.
+
+[![Animated preview of the dashboard, worklist, upload, review tabs, assistant and quality monitoring](docs/media/review-workflow.gif)](https://raw.githubusercontent.com/starirene9/MediScan-AI/main/docs/media/review-workflow.mp4)
+
+## Workspace tour
+
+| Time | Screen | What to look for |
+|---|---|---|
+| 00:00 | [Dashboard](docs/screenshots/queue.png) | Switch between pending and recently reviewed studies. |
+| 00:06 | [Studies Worklist](docs/screenshots/worklist.png) | Find a case using the search field. |
+| 00:12 | [X-ray Upload](docs/screenshots/upload.png) | Preview an image and run inference before saving. |
+| 00:22 | [Findings](docs/screenshots/study-tabs.png) | Inspect scores and the Grad-CAM overlay. |
+| 00:27 | [Review](docs/screenshots/review.png) | Accept the label or choose a correction and reason. |
+| 00:32 | [Report](docs/screenshots/report.png) | Structure synthetic notes into an editable draft. |
+| 00:38 | [History](docs/screenshots/history.png) | Expand a previously reviewed version in a second example. |
+| 00:44 | [Study tools](docs/screenshots/study-assistant.png) | Check cutoffs, simulated comparisons, note discrepancies and evaluation data. |
+| 01:11 | [Clinical chat](docs/screenshots/chat.png) | Compose a question in the separate chat tab. The example is unsent. |
+| 01:16 | [AI Quality](docs/screenshots/quality.png) | Separate analysis success from review decisions. |
+| 01:22 | [Activity](docs/screenshots/activity.png) | Filter recent events and expand an entry. |
+
+Recorded locally from the public release with synthetic notes and public samples. The paired images simulate the follow-up workflow and do not represent the same patient. [Product decisions](docs/case-study.md) · [Run locally](#local-development)
+
+## Guest demo
+
+[Run an interactive analysis](https://mediscan-ai-production-d681.up.railway.app/demo) using a fixed sample. Compare the X-ray with Grad-CAM and accept or override the suggestion. Use **Try another case** to clear the current review. Never upload personal medical records.
 
 ![Case A showing the DICOM viewer, Grad-CAM, per-finding thresholds, review actions and Try another case](docs/screenshots/demo-review.png)
 
@@ -16,13 +40,7 @@ MediScan AI puts a model’s findings and a reviewer’s decision side by side. 
 | :---: | :---: | :---: |
 | **25,596** | **14** | **0.717** |
 
-## Review workflow · Local portfolio build
-
-[Watch the 33-second walkthrough](docs/media/review-workflow.mp4) · [Product decisions and evaluation](docs/case-study.md) · [Deployment checks](DEPLOY.md#phase-7--deployment-checks-and-optional-private-access)
-
-The recording uses public samples and synthetic notes. The hosted demo may run an earlier version.
-
-### Phase 8.2–8.8 · From queue to review
+## Phase 8.2–8.8 · From queue to review
 
 Start with **Pending Review** or **Recently reviewed**. The summary cards lead to the corresponding worklist filters. A study opens with its image and four tabs. **Findings** shows model output, **Review** records a decision, **Report** contains notes and drafts, and **History** lists reviewed versions. Switch tabs without losing edits. Navigation warns before discarding unfinished work. Opt in to open the next pending study after review. The queue follows upload time, with no urgency ranking.
 
@@ -98,7 +116,7 @@ Open a saved study in the signed-in workspace and select **Clinical Assistant �
 
 | Tablet · Thresholds | Mobile · Dark mode | Desktop · Evaluation |
 |---|---|---|
-| ![Score gaps on tablet](docs/screenshots/assistant-tablet.png) | ![Synthetic note and model disagreement on mobile](docs/screenshots/assistant-mobile.png) | ![Pneumonia sensitivity and specificity with denominators](docs/screenshots/assistant-metrics.png) |
+| ![Score gaps on tablet](docs/screenshots/tablet-assistant.png) | ![Synthetic note and model disagreement on mobile](docs/screenshots/phone-assistant.png) | ![Pneumonia sensitivity and specificity with denominators](docs/screenshots/assistant-metrics.png) |
 
 **Where the LLM fits.** Typing a question in Study tools sends the question and routing instructions to Groq. The [server](backend/app/services/assistant_tools.py) accepts one allowlisted tool with empty arguments, then retrieves the data itself. It does not send the lookup result back to Groq. The separate **Clinical chat** tab can send conversation history and study context, including notes. Use synthetic data only. Provider calls may incur charges.
 
@@ -159,11 +177,11 @@ Additional workspace views captured locally with seeded examples. Select a scree
 
 | Dashboard and recent studies | Worklist and review details |
 | --- | --- |
-| [![Dashboard with a pending review queue and summary cards](docs/screenshots/queue.png)](docs/screenshots/queue.png) | [![Worklist with filters and a selected study](docs/screenshots/worklist.jpg)](docs/screenshots/worklist.jpg) |
+| [![Dashboard with a pending review queue and summary cards](docs/screenshots/queue.png)](docs/screenshots/queue.png) | [![Worklist showing search, filters and study rows](docs/screenshots/worklist.png)](docs/screenshots/worklist.png) |
 
 | X-ray upload | Mobile worklist |
 | --- | :---: |
-| [![Upload steps, privacy notice and supported formats](docs/screenshots/upload.jpg)](docs/screenshots/upload.jpg) | <a href="docs/screenshots/mobile-worklist.jpg"><img src="docs/screenshots/mobile-worklist.jpg" width="180" alt="Mobile study cards with filters and review status"></a> |
+| [![Upload preview with a public sample](docs/screenshots/upload.png)](docs/screenshots/upload.png) | <a href="docs/screenshots/mobile-worklist.png"><img src="docs/screenshots/mobile-worklist.png" width="180" alt="Mobile study cards with filters and review status"></a> |
 
 ## Architecture
 

@@ -1,6 +1,6 @@
 # MediScan AI · Product engineering case study
 
-[Watch the 33-second walkthrough](media/review-workflow.mp4) · [Review the metric definitions](quality.md) · [See the model evaluation](../README.md#evaluation)
+[Full workspace tour · 1:27](https://raw.githubusercontent.com/starirene9/MediScan-AI/main/docs/media/review-workflow.mp4) · [Review the metric definitions](quality.md) · [See the model evaluation](../README.md#evaluation)
 
 **Problem.** A reviewer sees a highlighted region and a model score. Can they inspect the cutoff, compare their note, change the decision and later see where reviewers disagreed? I built this portfolio prototype to explore that workflow using public chest radiographs and synthetic notes.
 
