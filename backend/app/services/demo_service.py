@@ -87,6 +87,8 @@ def reset_demo_data() -> None:
     """Restore seed studies and remove every uploaded file."""
     db = SessionLocal()
     try:
+        from app.models.entities import QualityEvent
+        db.query(QualityEvent).delete()
         db.query(StudyEntity).delete()
         db.add_all(build_seed_studies())
         db.commit()

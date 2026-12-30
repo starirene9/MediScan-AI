@@ -1,3 +1,4 @@
+import LanguagePicker from "../../components/shared/LanguagePicker";
 import ReportPanel from "../../components/shared/ReportPanel";
 import SwapHorizRounded from "@mui/icons-material/SwapHorizRounded";
 import { HttpError, AnalysisRequestError } from "../../services/apiClient";
@@ -67,9 +68,11 @@ const formats = [
 export default function Demo({
   locale,
   signedIn,
+  setLocale,
 }: {
   locale: string;
   signedIn: boolean;
+  setLocale: (value: string) => void;
 }) {
   const t = messages[locale] || messages.en;
   const [format, select] = useState<(typeof formats)[number]>(formats[0]);
@@ -132,12 +135,13 @@ export default function Demo({
           direction="row"
           alignItems="center"
           spacing={1}
-          sx={{ py: 2, borderBottom: 1, borderColor: "divider" }}
+          sx={{ flexWrap:"wrap", rowGap:1, py: 2, borderBottom: 1, borderColor: "divider" }}
         >
           <BrandLogo size={38} href={false} showName={false} />
           <Typography fontWeight={700} sx={{ flex: 1 }}>
             MediScan AI
           </Typography>
+          <LanguagePicker locale={locale} setLocale={setLocale} />
           <ColorModeToggle locale={locale} />
           <Button href={signedIn ? "/upload" : "/login"}>{t.demo_exit}</Button>
         </Stack>

@@ -5,7 +5,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.ml.pathologies import NIH14_PATHOLOGIES, NO_FINDING_LABEL
-from app.models.entities import StudyEntity
+from app.models.entities import StudyEntity, QualityEvent
 from app.models.schemas import (
     ClinicalReview,
     PathologyFinding,
@@ -42,6 +42,7 @@ def _to_review(entity: StudyEntity) -> ClinicalReview | None:
         finalLabel=final_label,
         note=getattr(entity, "review_note", None) or "",
         reviewedAt=reviewed_at,
+        reason=entity.override_reason,
     )
 
 
@@ -107,6 +108,7 @@ def create_study(db: Session, payload: StudyCreate) -> Study:
         reviewed_at=None,
     )
     db.add(entity)
+    db.add(QualityEvent(study=entity.id,kind="Study saved"))
     db.commit()
     db.refresh(entity)
     return _to_schema(entity)
@@ -129,6 +131,7 @@ def update_study(db: Session, study_id: str, payload: StudyUpdate) -> Study:
         entity.gender = payload.gender
     if payload.modality is not None:
         entity.modality = payload.modality
+    db.add(QualityEvent(study=entity.id,kind="Study updated"))
 
     db.commit()
     db.refresh(entity)
@@ -160,6 +163,8 @@ def review_study(db: Session, study_id: str, payload: StudyReviewRequest) -> Stu
                 detail="Override label must differ from the AI prediction label.",
             )
 
+    entity.override_reason = payload.reason if payload.decision=="overridden" else None
+    db.add(QualityEvent(study=entity.id,kind=payload.decision.capitalize(),detail=entity.override_reason or ""))
     entity.review_decision = payload.decision
     entity.final_label = final_label
     entity.review_note = payload.note.strip()
@@ -175,5 +180,6 @@ def delete_study(db: Session, study_id: str) -> None:
     entity = db.get(StudyEntity, study_id)
     if entity is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Study not found")
+    db.query(QualityEvent).filter_by(study=study_id).delete()
     db.delete(entity)
     db.commit()

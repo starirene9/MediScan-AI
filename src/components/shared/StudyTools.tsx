@@ -23,6 +23,7 @@ import {
   Adjust,
   QueryStats,
 } from "@mui/icons-material";
+import { findingText } from "../../locales/display";
 import { useIntl } from "react-intl";
 import { HttpError, requestWithTimeout } from "../../services/apiClient";
 
@@ -64,9 +65,9 @@ const labels = {
     "Selecciona un estudio en la lista.",
   ],
   start: [
-    "Choose a lookup. The server reads saved data without calling an LLM.",
-    "항목을 선택하면 LLM 호출 없이 저장된 데이터를 조회합니다.",
-    "Consulta datos guardados sin llamar al modelo de lenguaje.",
+    "For clinical reviewers. These tools read saved study data without calling an LLM.",
+    "의료진의 영상 검토를 돕는 도구입니다. 버튼을 누르면 LLM 호출 없이 저장된 검사 정보를 조회합니다.",
+    "Para la revisión clínica. Estas herramientas consultan datos guardados sin llamar al modelo de lenguaje.",
   ],
   ask: [
     "Ask about this study",
@@ -207,7 +208,8 @@ interface Result {
 const percent = (a: number, b: number) =>
   b ? ((100 * a) / b).toFixed(1) + "%" : "—";
 export default function StudyTools({ studyId }: { studyId?: string }) {
-  const { locale } = useIntl();
+  const intl = useIntl();
+  const {locale} = intl;
   const t = (key: keyof typeof labels) =>
     labels[key][locale === "ko" ? 1 : locale === "es" ? 2 : 0];
   const [result, setResult] = useState<Result>();
@@ -250,7 +252,7 @@ export default function StudyTools({ studyId }: { studyId?: string }) {
       setQuestion("");
     } catch (e) {
       setError(
-        t(e instanceof HttpError && e.status === 429 ? "rate" : "error"),
+        e instanceof HttpError && e.status === 429 ? t("rate") + (e.retryAfter ? " ("+e.retryAfter+"s)" : "") : t("error"),
       );
     } finally {
       setBusy(false);
@@ -384,11 +386,11 @@ export default function StudyTools({ studyId }: { studyId?: string }) {
             {result.label && (
               <Box>
                 <Typography variant="body2">
-                  {t("primary")} · <b>{result.label}</b>
+                  {t("primary")} · <b>{findingText(intl,result.label)}</b>
                 </Typography>
                 {result.review && (
                   <Typography variant="body2">
-                    {t("reviewer")} · {result.review}
+                    {t("reviewer")} · {findingText(intl,result.review)}
                   </Typography>
                 )}
               </Box>
@@ -404,7 +406,7 @@ export default function StudyTools({ studyId }: { studyId?: string }) {
                 >
                   {Object.keys(result.metrics).map((key) => (
                     <MenuItem value={key} key={key}>
-                      {key.replace(/_/g, " ")}
+                      {findingText(intl,key)}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -456,7 +458,7 @@ export default function StudyTools({ studyId }: { studyId?: string }) {
                 }}
               >
                 <Typography fontWeight={700} variant="body2">
-                  {r.name.replace(/_/g, " ")}
+                  {findingText(intl,r.name)}
                 </Typography>
                 {r.note && <Typography variant="body2">“{r.note}”</Typography>}
                 <Typography variant="body2">

@@ -25,4 +25,6 @@ async def study_lookup(
 ):
     if payload.action == "auto":
         demo_service.limit_chat(request)
-    return await assistant_tools.answer(db, payload)
+    result=await assistant_tools.answer(db, payload)
+    request.state.tool=("Auto" if payload.action=="auto" else "Direct")+" · "+result["action"]
+    return result

@@ -187,6 +187,7 @@ export async function submitStudyReview(
   id: string,
   payload: {
     decision: "accepted" | "overridden";
+    reason?: string;
     finalLabel?: string;
     note?: string;
   }

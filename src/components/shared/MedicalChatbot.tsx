@@ -1,13 +1,23 @@
 import StudyTools from "./StudyTools";
-import { lazy, Suspense, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  FormEvent,
+  KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Box,
   Button,
   CircularProgress,
   IconButton,
-  Paper,
+  Drawer,
   Stack,
-  TextField, Tab, Tabs,
+  TextField,
+  Tab,
+  Tabs,
   Typography,
 } from "@mui/material";
 import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
@@ -16,10 +26,9 @@ import SendIcon from "@mui/icons-material/Send";
 import { useIntl } from "react-intl";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import { useNav } from "../../context/NavContext";
+
 import { RootState } from "../../store/store";
 import { sendClinicalChat } from "../../services/apiClient";
-import { LAYOUT } from "../../theme/layout";
 
 const ChatMarkdown = lazy(() => import("./ChatMarkdown"));
 
@@ -80,46 +89,50 @@ const MARKDOWN_SX = {
 
 function resolveStudyId(
   pathname: string,
-  selectedStudyId: string | null
+  selectedStudyId: string | null,
 ): string | undefined {
   const match = pathname.match(/^\/studies\/([^/]+)\/?$/);
   if (match?.[1]) return match[1];
-  return pathname === "/studies" ? selectedStudyId ?? undefined : undefined;
+  return pathname === "/studies" ? (selectedStudyId ?? undefined) : undefined;
 }
 
 const MedicalChatbot = () => {
   const location = useLocation();
-  const { isOpen: navOpen } = useNav();
+
   const selectedStudyId = useSelector(
-    (state: RootState) => state.studies.selectedStudyId
+    (state: RootState) => state.studies.selectedStudyId,
   );
   const studyId = resolveStudyId(location.pathname, selectedStudyId);
-  return <AssistantSession key={studyId ?? "general"} studyId={studyId} navOpen={navOpen} />;
+  return <AssistantSession key={studyId ?? "general"} studyId={studyId} />;
 };
 
-function AssistantSession({studyId,navOpen}:{studyId?:string;navOpen:boolean}){
-  const intl=useIntl();
-  const [tools,setTools]=useState(!!studyId);
+function AssistantSession({ studyId }: { studyId?: string }) {
+  const intl = useIntl();
+  const [tools, setTools] = useState(!!studyId);
   const [open, setOpen] = useState(false);
-  const navOffset = navOpen ? LAYOUT.navWidthOpen : LAYOUT.navWidthClosed;
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener("open-study-assistant", show);
+    return () => window.removeEventListener("open-study-assistant", show);
+  }, []);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [sending, setSending] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
-    if (!open||tools) return;
+    if (!open || tools) return;
     const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
     return () => window.clearTimeout(timer);
-  }, [open,tools]);
+  }, [open, tools]);
 
   useEffect(() => {
-    if (!open||tools) return;
+    if (!open || tools) return;
     listRef.current?.scrollTo({
       top: listRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages, open, sending,tools]);
+  }, [messages, open, sending, tools]);
 
   const resolveMessageText = (message: ChatMessage) => {
     if (message.messageId) {
@@ -166,8 +179,7 @@ function AssistantSession({studyId,navOpen}:{studyId?:string;navOpen:boolean}){
         },
       ]);
     } catch (error) {
-      const detail =
-        error instanceof Error ? error.message.toLowerCase() : "";
+      const detail = error instanceof Error ? error.message.toLowerCase() : "";
       const messageId =
         detail.includes("groq_api_key") || detail.includes("not configured")
           ? "medical_chatbot_not_configured"
@@ -210,225 +222,237 @@ function AssistantSession({studyId,navOpen}:{studyId?:string;navOpen:boolean}){
         {intl.formatMessage({ id: "medical_chatbot" })}
       </Button>
 
-      {open && (
-        <Paper
-          id="medical-chatbot-panel"
-          elevation={8}
-          role="dialog"
-          aria-label={intl.formatMessage({ id: "medical_chatbot" })}
-          sx={{
-            position: "fixed",
-            left: `calc(${navOffset} + 8px)`,
-            bottom: "calc(var(--layout-footer-height, 3rem) + 8px)",
-            width: { xs: `calc(100vw - ${navOffset} - 16px)`, sm: 420 },
-            maxWidth: `calc(100vw - ${navOffset} - 16px)`,
-            height: {
-              xs: "min(70vh, 480px)",
-              sm: `min(680px, calc(100vh - ${LAYOUT.headerHeight} - ${LAYOUT.footerHeight} - 16px))`,
+      <Drawer
+        open={open}
+        anchor="right"
+        onClose={() => setOpen(false)}
+        slotProps={{
+          backdrop: { sx: { backgroundColor: "rgba(8,20,38,.12)" } },
+          paper: {
+            id: "medical-chatbot-panel",
+            role: "dialog",
+            "aria-label": intl.formatMessage({ id: "medical_chatbot" }),
+            sx: {
+              width: { xs: "100vw", sm: 420 },
+              maxWidth: "100vw",
+              height: "100dvh",
+              overflow: "hidden",
+              pb: "env(safe-area-inset-bottom)",
             },
-            zIndex: 1300,
+          },
+        }}
+      >
+        <Box
+          sx={{
+            px: 1.5,
+            py: 1,
             display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            borderRadius: 2,
-            border: "1px solid var(--color-border)",
-            bgcolor: "background.paper",
-            transition:
-              "left 300ms ease, width 300ms ease, max-width 300ms ease",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: "1px solid var(--color-border)",
+            bgcolor: "var(--color-shell)",
+            color: "var(--color-white)",
+            flexShrink: 0,
           }}
         >
-          <Box
-            sx={{
-              px: 1.5,
-              py: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              borderBottom: "1px solid var(--color-border)",
-              bgcolor: "var(--color-shell)",
-              color: "var(--color-white)",
-              flexShrink: 0,
-            }}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="subtitle2" fontWeight={700} noWrap>
-                {intl.formatMessage({ id: "medical_chatbot" })}
-              </Typography>
-              <Typography variant="caption" sx={{ opacity: 0.85 }} noWrap>
-                {intl.formatMessage({ id: tools?"assistant_lookup":"medical_chatbot_subtitle" })}
-                {studyId ? ` · ${studyId}` : ""}
-              </Typography>
-            </Box>
-            <IconButton
-              size="small"
-              onClick={() => setOpen(false)}
-              aria-label={intl.formatMessage({ id: "close" })}
-              sx={{ color: "inherit" }}
-            >
-              <CloseIcon fontSize="small" />
-            </IconButton>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="subtitle2" fontWeight={700} noWrap>
+              {intl.formatMessage({ id: "medical_chatbot" })}
+            </Typography>
+            <Typography variant="caption" sx={{ opacity: 0.85 }} noWrap>
+              {intl.formatMessage({
+                id: tools ? "assistant_lookup" : "medical_chatbot_subtitle",
+              })}
+              {studyId ? ` · ${studyId}` : ""}
+            </Typography>
           </Box>
-
-          <Tabs aria-label={intl.formatMessage({id:"medical_chatbot"})} variant="fullWidth" value={tools?0:1} onChange={(_,value)=>setTools(value===0)} sx={{flexShrink:0,borderBottom:1,borderColor:"divider"}}>
-            <Tab label={intl.formatMessage({id:"assistant_tools"})} sx={{textTransform:"none"}}/>
-            <Tab label={intl.formatMessage({id:"assistant_chat"})} sx={{textTransform:"none"}}/>
-          </Tabs>
-          {tools ? <StudyTools studyId={studyId}/> : <>
-          <Box
-            ref={listRef}
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              overflowY: "auto",
-              px: 1.5,
-              py: 1.25,
-              bgcolor: "var(--color-surface)",
-            }}
+          <IconButton
+            size="small"
+            onClick={() => setOpen(false)}
+            aria-label={intl.formatMessage({ id: "close" })}
+            sx={{ color: "inherit" }}
           >
-            <Stack spacing={1.25}>
-              {messages.map((message) => {
-                const isUser = message.role === "user";
-                return (
-                  <Box
-                    key={message.id}
-                    sx={{
-                      display: "flex",
-                      justifyContent: isUser ? "flex-end" : "flex-start",
-                    }}
-                  >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Box>
+
+        <Tabs
+          aria-label={intl.formatMessage({ id: "medical_chatbot" })}
+          variant="fullWidth"
+          value={tools ? 0 : 1}
+          onChange={(_, value) => setTools(value === 0)}
+          sx={{ flexShrink: 0, borderBottom: 1, borderColor: "divider" }}
+        >
+          <Tab
+            label={intl.formatMessage({ id: "assistant_tools" })}
+            sx={{ textTransform: "none" }}
+          />
+          <Tab
+            label={intl.formatMessage({ id: "assistant_chat" })}
+            sx={{ textTransform: "none" }}
+          />
+        </Tabs>
+        {tools ? (
+          <StudyTools studyId={studyId} />
+        ) : (
+          <>
+            <Box
+              ref={listRef}
+              sx={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                px: 1.5,
+                py: 1.25,
+                bgcolor: "var(--color-surface)",
+              }}
+            >
+              <Stack spacing={1.25}>
+                {messages.map((message) => {
+                  const isUser = message.role === "user";
+                  return (
                     <Box
+                      key={message.id}
                       sx={{
-                        maxWidth: "85%",
-                        px: 1.25,
-                        py: 1,
-                        borderRadius: 2,
-                        borderTopRightRadius: isUser ? 0.5 : 2,
-                        borderTopLeftRadius: isUser ? 2 : 0.5,
-                        bgcolor: isUser
-                          ? "var(--color-azure)"
-                          : "background.paper",
-                        color: isUser ? "var(--color-white)" : "text.primary",
-                        border: isUser
-                          ? "none"
-                          : "1px solid var(--color-border)",
-                        boxShadow: isUser
-                          ? "none"
-                          : "0 1px 2px rgba(0,0,0,0.04)",
+                        display: "flex",
+                        justifyContent: isUser ? "flex-end" : "flex-start",
                       }}
                     >
-                      {!isUser && !message.messageId ? (
-                        <Typography
-                          variant="body2"
-                          component="div"
-                          sx={MARKDOWN_SX}
-                        >
-                          <Suspense fallback={message.text}>
-                            <ChatMarkdown text={message.text ?? ""} />
-                          </Suspense>
-                        </Typography>
-                      ) : (
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            whiteSpace: "pre-wrap",
-                            ...(message.id === WELCOME_MESSAGE.id && {
-                              fontSize: "0.8125rem",
-                              lineHeight: 1.45,
-                            }),
-                          }}
-                        >
-                          {resolveMessageText(message)}
-                        </Typography>
-                      )}
+                      <Box
+                        sx={{
+                          maxWidth: "85%",
+                          px: 1.25,
+                          py: 1,
+                          borderRadius: 2,
+                          borderTopRightRadius: isUser ? 0.5 : 2,
+                          borderTopLeftRadius: isUser ? 2 : 0.5,
+                          bgcolor: isUser
+                            ? "var(--color-azure)"
+                            : "background.paper",
+                          color: isUser ? "var(--color-white)" : "text.primary",
+                          border: isUser
+                            ? "none"
+                            : "1px solid var(--color-border)",
+                          boxShadow: isUser
+                            ? "none"
+                            : "0 1px 2px rgba(0,0,0,0.04)",
+                        }}
+                      >
+                        {!isUser && !message.messageId ? (
+                          <Typography
+                            variant="body2"
+                            component="div"
+                            sx={MARKDOWN_SX}
+                          >
+                            <Suspense fallback={message.text}>
+                              <ChatMarkdown text={message.text ?? ""} />
+                            </Suspense>
+                          </Typography>
+                        ) : (
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              whiteSpace: "pre-wrap",
+                              ...(message.id === WELCOME_MESSAGE.id && {
+                                fontSize: "0.8125rem",
+                                lineHeight: 1.45,
+                              }),
+                            }}
+                          >
+                            {resolveMessageText(message)}
+                          </Typography>
+                        )}
+                      </Box>
                     </Box>
+                  );
+                })}
+                {sending && (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <CircularProgress size={14} />
+                    <Typography variant="caption" color="text.secondary">
+                      {intl.formatMessage({ id: "medical_chatbot_thinking" })}
+                    </Typography>
                   </Box>
-                );
-              })}
-              {sending && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <CircularProgress size={14} />
-                  <Typography variant="caption" color="text.secondary">
-                    {intl.formatMessage({ id: "medical_chatbot_thinking" })}
-                  </Typography>
-                </Box>
-              )}
-            </Stack>
-          </Box>
+                )}
+              </Stack>
+            </Box>
 
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{
-              px: 1.5,
-              pt: 0.75,
-              flexShrink: 0,
-              lineHeight: 1.35,
-            }}
-          >
-            {intl.formatMessage({ id: "medical_chatbot_disclaimer" })} {intl.formatMessage({id:"assistant_privacy"})}
-          </Typography>
-
-          <Box
-            component="form"
-            onSubmit={handleSubmit}
-            sx={{
-              p: 1.25,
-              display: "flex",
-              gap: 1,
-              alignItems: "flex-end",
-              borderTop: "1px solid var(--color-border)",
-              flexShrink: 0,
-            }}
-          >
-            <TextField
-              inputRef={inputRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.shiftKey) return;
-                // Korean IME fires Enter while a syllable is still composing; sending then
-                // leaves the last character behind in the input.
-                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                event.preventDefault();
-                if (sending || !input.trim()) return;
-                void handleSubmit(event);
-              }}
-              placeholder={intl.formatMessage({
-                id: "medical_chatbot_placeholder",
-              })}
-              size="small"
-              fullWidth
-              multiline
-              maxRows={3}
-              disabled={sending}
-              aria-label={intl.formatMessage({
-                id: "medical_chatbot_placeholder",
-              })}
-            />
-            <IconButton
-              type="submit"
-              color="primary"
-              disabled={sending || !input.trim()}
-              aria-label={intl.formatMessage({ id: "medical_chatbot_send" })}
+            <Typography
+              variant="caption"
+              color="text.secondary"
               sx={{
-                bgcolor: "var(--color-azure)",
-                color: "var(--color-white)",
-                borderRadius: 1.5,
-                "&:hover": { bgcolor: "var(--color-dark-blue)" },
-                "&.Mui-disabled": {
-                  bgcolor: "var(--color-light-silver)",
-                  color: "var(--color-muted)",
-                },
+                px: 1.5,
+                pt: 0.75,
+                flexShrink: 0,
+                lineHeight: 1.35,
               }}
             >
-              <SendIcon fontSize="small" />
-            </IconButton>
-          </Box>
-          </>}
-        </Paper>
-      )}
+              {intl.formatMessage({ id: "medical_chatbot_disclaimer" })}{" "}
+              {intl.formatMessage({ id: "assistant_privacy" })}
+            </Typography>
+
+            <Box
+              component="form"
+              onSubmit={handleSubmit}
+              sx={{
+                p: 1.25,
+                display: "flex",
+                gap: 1,
+                alignItems: "flex-end",
+                borderTop: "1px solid var(--color-border)",
+                flexShrink: 0,
+              }}
+            >
+              <TextField
+                inputRef={inputRef}
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.shiftKey) return;
+                  // Korean IME fires Enter while a syllable is still composing; sending then
+                  // leaves the last character behind in the input.
+                  if (event.nativeEvent.isComposing || event.keyCode === 229)
+                    return;
+                  event.preventDefault();
+                  if (sending || !input.trim()) return;
+                  void handleSubmit(event);
+                }}
+                placeholder={intl.formatMessage({
+                  id: "medical_chatbot_placeholder",
+                })}
+                size="small"
+                fullWidth
+                multiline
+                maxRows={3}
+                disabled={sending}
+                aria-label={intl.formatMessage({
+                  id: "medical_chatbot_placeholder",
+                })}
+              />
+              <IconButton
+                type="submit"
+                color="primary"
+                disabled={sending || !input.trim()}
+                aria-label={intl.formatMessage({ id: "medical_chatbot_send" })}
+                sx={{
+                  bgcolor: "var(--color-azure)",
+                  color: "var(--color-white)",
+                  borderRadius: 1.5,
+                  "&:hover": { bgcolor: "var(--color-dark-blue)" },
+                  "&.Mui-disabled": {
+                    bgcolor: "var(--color-light-silver)",
+                    color: "var(--color-muted)",
+                  },
+                }}
+              >
+                <SendIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          </>
+        )}
+      </Drawer>
     </>
   );
-};
+}
 
 export default MedicalChatbot;

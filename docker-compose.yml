@@ -9,7 +9,7 @@ services:
       SERVE_FRONTEND: "true"
       DATABASE_URL: sqlite:////app/backend/data/mediscan.db
       UPLOAD_DIR: /app/backend/uploads
-      CORS_ORIGINS: "*"
+      CORS_ORIGINS: "http://localhost:5173"
     volumes:
       - mediscan-data:/app/backend/data
       - mediscan-uploads:/app/backend/uploads

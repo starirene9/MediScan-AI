@@ -1,3 +1,4 @@
+import LanguagePicker from "../../components/shared/LanguagePicker";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -53,12 +54,11 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
       (credentials.username === userAccount.username &&
         credentials.password === userAccount.password)
     ) {
-      setLocale("en");
       setIsAuthenticatedLS(true);
       setStoredUserName(credentials.username);
       navigate("/");
     } else {
-      alert("Invalid username or password");
+      alert(strings.auth_invalid);
     }
   };
 
@@ -79,7 +79,8 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
         py: 8,
       }}
     >
-      <Box sx={{ position: "absolute", top: 16, right: 16 }}>
+      <Box sx={{ position: "absolute", top: 12, right: 16,display:"flex",alignItems:"center",gap:1 }}>
+        <LanguagePicker locale={locale} setLocale={setLocale} />
         <ColorModeToggle locale={locale} />
       </Box>
 
@@ -123,7 +124,7 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
         <form onSubmit={handleSubmit}>
           <TextField
             fullWidth
-            label="Username"
+            label={strings.auth_user}
             name="username"
             variant="outlined"
             value={credentials.username}
@@ -132,7 +133,7 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
           />
           <TextField
             fullWidth
-            label="Password"
+            label={strings.auth_password}
             name="password"
             type={showPassword ? "text" : "password"}
             variant="outlined"
@@ -142,7 +143,7 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton onClick={() => setShowPassword(!showPassword)}>
+                  <IconButton aria-label={showPassword ? strings.auth_hide : strings.auth_show} onClick={() => setShowPassword(!showPassword)}>
                     {showPassword ? <VisibilityOff /> : <Visibility />}
                   </IconButton>
                 </InputAdornment>
@@ -150,7 +151,7 @@ const Login: React.FC<AuthProps & { locale: string }> = ({
             }}
           />
           <Button fullWidth variant="contained" type="submit" size="large">
-            Login
+            {strings.auth_login}
           </Button>
         </form>
       </Paper>

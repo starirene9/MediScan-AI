@@ -16,6 +16,22 @@ MediScan AI puts a model’s findings and a reviewer’s decision side by side. 
 | :---: | :---: | :---: |
 | **25,596** | **14** | **0.717** |
 
+## Review workflow · Local portfolio build
+
+[Watch the 33-second walkthrough](docs/media/review-workflow.mp4) · [Product decisions and evaluation](docs/case-study.md) · [Deployment checks](DEPLOY.md#phase-7--deployment-checks-and-optional-private-access)
+
+The recording uses public samples and synthetic notes. The hosted demo may run an earlier version.
+
+### Phase 8.2–8.8 · From queue to review
+
+Start with **Pending Review** or **Recently reviewed**. The summary cards lead to the corresponding worklist filters. A study opens with its image and four tabs. **Findings** shows model output, **Review** records a decision, **Report** contains notes and drafts, and **History** lists reviewed versions. Switch tabs without losing edits. Navigation warns before discarding unfinished work. Opt in to open the next pending study after review. The queue follows upload time, with no urgency ranking.
+
+![Saved study with image controls and tabbed findings](docs/screenshots/study-tabs.png)
+
+Open **Clinical Assistant** from the study toolbar for a right-hand panel on desktop or a full-screen panel on phones. The comparison shown here uses unrelated public samples linked for a simulated workflow.
+
+[Assistant beside the image](docs/screenshots/study-assistant.png) · [Mobile queue](docs/screenshots/queue-mobile.png) · [Activity filter](docs/screenshots/activity.png)
+
 ## Phase 3 · Interactive demo
 
 The [case selector](src/pages/demo/Demo.tsx) always serves the same three published adult radiographs from the Phase 2.8 external evaluation. The API runs inference on demand. The examples illustrate the workflow and cannot establish accuracy or independence from pretraining.
@@ -88,6 +104,20 @@ Open a saved study in the signed-in workspace and select **Clinical Assistant �
 
 In a three-question smoke test, Groq selected the expected tool for thresholds, previous studies and notes (3/3). This small check covers routing only. [Automated tests](backend/tests/test_assistant_tools.py) also cover invalid tool calls and patient boundaries.
 
+## Phase 6 · AI Quality
+
+In the signed-in workspace, select **AI Quality** to inspect analysis success and latency, tool use, errors and reviewer feedback. Select **Override label** on a saved study to record an optional reason. The activity filter links saved decisions and report versions to their study.
+
+![AI Quality desktop dashboard with local test traffic and seeded decisions](docs/screenshots/quality.png)
+
+[Mobile dark mode](docs/screenshots/quality-mobile.png) · [Tablet](docs/screenshots/quality-tablet.png) · [Metric definitions and limitations](docs/quality.md)
+
+The screenshot shows local test requests, not production outcomes. Success means an HTTP 2xx analysis response. Review counts use the latest decision per saved study. Neither metric measures diagnostic accuracy.
+
+## Phase 7 · Access and readiness
+
+The optional private workspace gate covers the UI, API and uploads. It is disabled by default. The demo login alone does not protect data. Use synthetic data only. See the [deployment checklist](DEPLOY.md) before enabling private access. The readiness probe checks storage, schema and the frontend separately from model warmup.
+
 ## Inside the review workflow
 
 1. [Image inference](backend/app/services/inference_service.py) prepares the image and computes per-label scores with a pretrained DenseNet-121.
@@ -129,7 +159,7 @@ Additional workspace views captured locally with seeded examples. Select a scree
 
 | Dashboard and recent studies | Worklist and review details |
 | --- | --- |
-| [![Dashboard with five metrics, trends and finding distribution](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg) | [![Worklist with filters and a selected study](docs/screenshots/worklist.jpg)](docs/screenshots/worklist.jpg) |
+| [![Dashboard with a pending review queue and summary cards](docs/screenshots/queue.png)](docs/screenshots/queue.png) | [![Worklist with filters and a selected study](docs/screenshots/worklist.jpg)](docs/screenshots/worklist.jpg) |
 
 | X-ray upload | Mobile worklist |
 | --- | :---: |
@@ -316,7 +346,7 @@ To redeploy or recreate:
 
 1. Connect the GitHub repo in [Railway](https://railway.app)
 2. Use the root `Dockerfile` (see `railway.toml`)
-3. Health check: `/api/health`
+3. Health check: `/api/ready`
 
 See [DEPLOY.md](DEPLOY.md) for Render, build-time login args, demo protection settings, volumes, and troubleshooting.
 

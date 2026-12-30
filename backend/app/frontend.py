@@ -26,7 +26,9 @@ def register_frontend(app: FastAPI) -> None:
             raise HTTPException(status_code=404, detail="Not found")
 
         if full_path:
-            candidate = static_dir / full_path
+            candidate = (static_dir / full_path).resolve()
+            if not candidate.is_relative_to(static_dir.resolve()):
+                raise HTTPException(status_code=404, detail="Not found")
             if candidate.is_file():
                 return FileResponse(candidate)
 

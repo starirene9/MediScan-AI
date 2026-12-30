@@ -37,3 +37,5 @@ def ensure_schema(engine: Engine) -> None:
             conn.execute(text("ALTER TABLE studies ADD COLUMN reviewed_at DATETIME"))
         if "reports" not in cols:
             conn.execute(text("ALTER TABLE studies ADD COLUMN reports TEXT"))
+        if "override_reason" not in cols:
+            conn.execute(text("ALTER TABLE studies ADD COLUMN override_reason VARCHAR(32)"))

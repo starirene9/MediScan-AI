@@ -108,13 +108,6 @@ html {
     padding: 0 12px env(safe-area-inset-bottom);
     height: var(--foot);
   }
-  #medical-chatbot-panel {
-    left: 8px;
-    bottom: calc(var(--foot) + 6px);
-    width: min(400px, 100vw - 16px);
-    max-width: none;
-    height: min(600px, 100dvh - var(--foot) - 14px);
-  }
   .ms-tools button {
     min-width: 44px;
     min-height: 44px;
@@ -265,4 +258,62 @@ html {
   .ms-workspace main {
     scrollbar-gutter: auto;
   }
+}
+
+.ms-workspace nav a span { word-break: keep-all; }
+@media (min-width: 1024px) {
+  .ms-workspace nav a[href="/quality"] {
+    margin-top: 2rem;
+    position: relative;
+  }
+  .ms-workspace nav a[href="/quality"]::before {
+    content: "";
+    position: absolute;
+    inset: -1rem 0 auto;
+    border-top: 1px solid #ffffff38;
+  }
+}
+
+.activity-log { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.log-heading, .log-entry {
+  display:grid;
+  grid-template-columns: .75fr 1.4fr 1.6fr 1.25fr .7fr;
+  align-items:center;
+  padding: .8rem .5rem;
+  gap:.75rem;
+  overflow-wrap:anywhere;
+}
+.log-heading {font-weight:700;}
+.log-entry {border-bottom:1px solid var(--color-border);}
+.log-entry summary {cursor:pointer;font-weight:600;}
+.log-entry .MuiChip-root {max-width:100%;height:auto;min-height:28px;}
+.log-entry .MuiChip-label {white-space:normal;padding-block:4px;}
+.log-entry > :last-child,.log-heading > :last-child {text-align:right;}
+@media(max-width:899px){
+ .log-heading {display:none;}
+ .log-entry {grid-template-columns:minmax(0,1fr) auto;padding:.85rem 0;}
+ .log-entry time {grid-column:1;font-size:.8rem;}
+ .log-entry > :nth-child(4){grid-column:2;grid-row:1;max-width:145px;}
+ .log-entry > :nth-child(2){grid-column:1/-1;}
+ .log-entry > :nth-child(3){font-size:.82rem;}
+ .log-entry > :last-child{font-size:.82rem;}
+}
+
+.ms-workspace main .MuiPaper-outlined {border-radius:16px;}
+.ms-workspace main .MuiButton-root {text-transform:none;font-weight:600;border-radius:9px;}
+.ms-workspace main .MuiTab-root {line-height:1.35;min-height:48px;}
+.ms-workspace main .MuiTabs-indicator {height:3px;border-radius:3px;}
+.ms-workspace main .MuiChip-clickable:focus-visible,
+#medical-chatbot-panel :focus-visible,.log-entry summary:focus-visible {
+ outline:3px solid #3196da;
+ outline-offset:2px;
+}
+.ms-workspace main .MuiTab-root:focus-visible {outline-offset:-3px;}
+@media(max-width:899px){
+ .log-entry summary {padding-block:10px;}
+ .activity-log .log-entry {border-radius:12px;border:1px solid var(--color-border);margin-top:10px;padding:12px;}
+ .ms-workspace main .MuiChip-clickable {min-height:40px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .ms-workspace *,#medical-chatbot-panel * {transition-duration:0s!important;scroll-behavior:auto!important;}
 }

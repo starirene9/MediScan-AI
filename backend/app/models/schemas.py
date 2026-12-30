@@ -32,6 +32,7 @@ class ClinicalReview(BaseModel):
     decision: ReviewDecision
     finalLabel: FindingLabel
     note: str = ""
+    reason: Literal["False positive","Missed finding","Incorrect classification","Poor image quality","Other"] | None = None
     reviewedAt: datetime
 
 
@@ -81,6 +82,7 @@ class StudyReviewRequest(BaseModel):
     decision: ReviewDecision
     finalLabel: FindingLabel | None = None
     note: str = ""
+    reason: Literal["False positive","Missed finding","Incorrect classification","Poor image quality","Other"] | None = None
 
 
 class GradCamMeta(BaseModel):

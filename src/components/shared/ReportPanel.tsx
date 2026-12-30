@@ -163,13 +163,18 @@ export default function ReportPanel({
   studyId,
   notes,
   example,
+  historyOnly = false,
+  onDirty,
 }: {
   prediction: Prediction;
   studyId?: string;
   notes?: string;
   example?: string;
+  historyOnly?: boolean;
+  onDirty?: (value: boolean) => void;
 }) {
-  const { locale } = useIntl();
+  const intl = useIntl();
+  const { locale } = intl;
   const t = copy[locale as keyof typeof copy] || copy.en;
   const [records, setRecords] = useState<Draft[]>([]);
   const [version, setVersion] = useState<Sections>();
@@ -182,6 +187,9 @@ export default function ReportPanel({
   const input = (notes ?? local).trim();
   const [issues, setIssues] = useState<string[]>([]);
   const [ack, setAck] = useState(false);
+  useEffect(() => {
+    onDirty?.(!!editing || !!version);
+  }, [editing, version, onDirty]);
   const current = records[0];
   const stale = current?.notes !== undefined && input !== current.notes;
   const valid = input.length > 0 && input.length <= 2000;
@@ -283,7 +291,11 @@ export default function ReportPanel({
       setCompare(false);
       setVersion(undefined);
     } catch (e) {
-      setError(e instanceof HttpError && e.status === 429 ? t.wait : t.error);
+      setError(
+        e instanceof HttpError && e.status === 429
+          ? t.wait + (e.retryAfter ? " (" + e.retryAfter + "s)" : "")
+          : t.error,
+      );
     } finally {
       setBusy(false);
     }
@@ -303,6 +315,37 @@ export default function ReportPanel({
       setError(t.error);
     }
   }
+  if (historyOnly)
+    return (
+      <Paper sx={{ p: 2, overflowWrap: "anywhere" }}>
+        <Typography variant="h6">{t.previous}</Typography>
+        {error ||
+          (busy
+            ? intl.formatMessage({ id: "loading" })
+            : !records.some((r) => r.final)
+              ? intl.formatMessage({ id: "ui_empty" })
+              : null)}
+        {records
+          .filter((r) => r.final)
+          .map((r) => (
+            <details key={r.id}>
+              <summary>
+                {new Date(r.reviewedAt!).toLocaleString(locale)}
+              </summary>
+              <Box sx={{ whiteSpace: "pre-wrap", fontSize: 14 }}>
+                {r.notes && <p>{r.notes}</p>}
+                {t.original +
+                  "\n" +
+                  sectionText(r.original) +
+                  "\n\n" +
+                  t.editing +
+                  "\n" +
+                  sectionText(r.final!)}
+              </Box>
+            </details>
+          ))}
+      </Paper>
+    );
   return (
     <Paper
       component="section"

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.models.entities import StudyEntity
+from app.models.entities import StudyEntity, QualityEvent
 from app.services import demo_service, study_service
 from app.services import documentation as docs
 from app.services import report_service as reports
@@ -45,6 +45,7 @@ def update(db, row, data):
     ):
         db.rollback()
         raise HTTPException(409, "Report changed. Reload the study.")
+    db.add(QualityEvent(study=row.id,kind="Report reviewed" if "final" in data[0] else "Report drafted"))
     db.commit()
 
 

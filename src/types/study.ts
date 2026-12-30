@@ -20,6 +20,7 @@ export interface Prediction {
 }
 
 export interface ClinicalReview {
+  reason?: string | null;
   decision: ReviewDecision;
   finalLabel: FindingLabel;
   note: string;

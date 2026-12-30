@@ -2,7 +2,7 @@ from io import BytesIO
 from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
 from app.services import dicom_service, raster_service
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import Request, APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -48,12 +48,15 @@ def list_studies(db: Session = Depends(get_db)) -> list[Study]:
     dependencies=[Depends(demo_service.limit_writes)],
 )
 async def analyze_study(
+    request: Request,
     file: UploadFile = File(...),
     patientName: str = Form("Unknown Patient"),
     notes: str = Form(""),
     saveToWorklist: bool = Form(False),
     db: Session = Depends(get_db),
 ) -> AnalyzeResponse:
+    suffix=(file.filename or "").rsplit(".",1)[-1].lower()
+    request.state.format={"dcm":"DICOM","dicom":"DICOM","jpg":"JPEG","jpeg":"JPEG","png":"PNG"}.get(suffix,"Other")
     # 1) Save upload to disk; API returns URL for the frontend
     image_url = await run_in_threadpool(storage_service.save_upload, file)
 
